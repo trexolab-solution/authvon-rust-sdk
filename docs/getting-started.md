@@ -4,12 +4,11 @@ A first integration, and what each step is for.
 
 ## Depend on it
 
-The crates are not yet published to crates.io. Until they are, depend on a local
-checkout by path:
+Add the SDK from crates.io:
 
 ```toml
 [dependencies]
-authvon = { path = "../sdk-rust/authvon" }
+authvon = "0.7"
 tokio = { version = "1", features = ["full"] }   # the SDK is async
 ```
 

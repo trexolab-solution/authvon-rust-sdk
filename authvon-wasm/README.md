@@ -6,7 +6,7 @@ the [Authvon](https://trexolab.com/products/authvon) licensing engine.
 **You probably do not need this crate.** Rust applications use the `authvon` crate (the
 SDK); JavaScript applications use the `@trexolab-solution/authvon-sdk` npm package,
 which already bundles the compiled output of this crate. It is a thin `wasm-bindgen`
-wrapper and nothing else; version 0.7.0 is not published to crates.io. It exists so the same verification
+wrapper and nothing else; it is not published to crates.io; it is built from this repository. It exists so the same verification
 code that runs natively also runs in a browser or in Node without a second
 implementation to keep in step — `@trexolab-solution/authvon-sdk`, the TypeScript SDK, delegates all
 of its cryptography here rather than hand-rolling it.

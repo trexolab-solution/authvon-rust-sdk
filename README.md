@@ -28,12 +28,11 @@ on what counts as a valid licence.
 
 ## Using it
 
-The crates (version 0.7.0) are not published to crates.io yet. Until they are,
-depend on a local checkout by path:
+Install the SDK from [crates.io](https://crates.io/crates/authvon):
 
 ```toml
 [dependencies]
-authvon = { path = "../sdk-rust/authvon" }
+authvon = "0.7"
 ```
 
 Add `tokio` too (the SDK is async). Needs a stable Rust toolchain.

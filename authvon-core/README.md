@@ -15,12 +15,9 @@ already hold.
 
 ## Install
 
-Version 0.7.0 is not published to crates.io yet. Until it is, depend on a local
-checkout of the repository by path:
-
 ```toml
 [dependencies]
-authvon-core = { path = "../sdk-rust/authvon-core" }
+authvon-core = "0.7"
 ```
 
 ## Example
