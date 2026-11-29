@@ -1,0 +1,31 @@
+[package]
+name = "authvon-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+readme = "README.md"
+publish = false
+description = "Thin wasm-bindgen wrapper around authvon-core — proves the network-agnostic verification core compiles and runs unmodified in WebAssembly (browser + Node), de-risking the future verifyKit / TS-consolidation path. authvon-core itself never depends on wasm-bindgen; this crate is the only WASM-specific surface in the workspace."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+authvon-core = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+wasm-bindgen = { workspace = true }
+serde-wasm-bindgen = { workspace = true }
+
+# Only pulled in for wasm32 builds — `wee_alloc`-style panic routing to
+# `console.error` isn't needed on native (this crate isn't meaningfully
+# built for native at all, but keeping the dependency wasm32-only avoids
+# dragging its (tiny) console-binding glue into any accidental native build,
+# e.g. `cargo test -p authvon-wasm` on a dev machine).
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+console_error_panic_hook = { workspace = true }
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false

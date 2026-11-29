@@ -1,0 +1,54 @@
+[package]
+name = "authvon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+readme = "README.md"
+# The test suites need the repository's golden fixtures and are not part of the published crate.
+exclude = ["tests/"]
+description = "Official Rust SDK for the Authvon licensing engine — activation, validation, floating leases, metered usage, and signed artifact downloads. Wraps the network-agnostic authvon-core verification core with an async HTTP transport."
+
+[dependencies]
+authvon-core = { workspace = true }
+reqwest = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+# Async `StorageAdapter` trait objects.
+async-trait = { workspace = true }
+# AES-256-GCM at-rest cache encryption (`EncryptedAdapter`).
+aes-gcm = { workspace = true }
+# `~/.authvon` home-directory resolution (`FileAdapter` / `create_auto_storage`).
+dirs = { workspace = true }
+# Standard (padded) base64 for the encrypted-cache envelope — mirrors
+# `sdk-ts/storage/encrypted.ts`'s `btoa`/`atob` (NOT the unpadded base64url
+# `authvon-core` uses for tokens/JWKS).
+base64 = { workspace = true }
+# SHA-256 key derivation for `EncryptedAdapter` (`authvon-cache-key:<licenseKey>`).
+sha2 = { workspace = true }
+# Idempotency keys for batched usage events — see the workspace
+# Cargo.toml's comment on this dependency.
+uuid = { workspace = true }
+# `StreamExt::next()` over `reqwest::Response::bytes_stream()` in
+# `download.rs` — see the workspace Cargo.toml's comment on this dependency.
+futures-util = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3.15"
+# Real Ed25519 signing for `tests/domain_token_rotation.rs`'s in-test
+# keypairs — dev-only, same crate `authvon-core` already depends on for
+# verification (see its `crypto.rs` test module), never used by this
+# crate's own runtime code, which only ever verifies.
+ed25519-compact = { workspace = true }
+# `#[tokio::test(start_paused = true)]` + `tokio::time::advance` (used by
+# heartbeat.rs's and usage_queue.rs's deterministic virtual-time tests) need
+# tokio's `test-util` feature, which the production feature list
+# deliberately omits. `net` backs a tiny hand-rolled loopback
+# HTTP/1.1 responder in `tests/t7_1d_download.rs` that proves
+# `download_artifact_from_url` streams + hashes correctly end-to-end over a
+# real socket — dev-only, layered on here via workspace-inherited feature
+# unioning (resolver = "2" keeps it out of the production build).
+tokio = { workspace = true, features = ["test-util", "net"] }

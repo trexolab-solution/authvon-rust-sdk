@@ -1,0 +1,10 @@
+{
+  "valid": true,
+  "code": "VALID",
+  "licenseId": "f1111111-1111-4111-8111-111111111111",
+  "features": [
+    "core",
+    "reporting"
+  ],
+  "expiresAt": "2099-12-31T23:59:59.000Z"
+}

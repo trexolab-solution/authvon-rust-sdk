@@ -1,0 +1,255 @@
+{
+	"fingerprints": [
+		{
+			"machineId": "0123456789abcdef0123456789abcdef",
+			"productId": "prod-1",
+			"expected": "5da97e2dcd71e1b3b552ba3f311a79d1122d98409c12673a50f7c844113541e1"
+		},
+		{
+			"machineId": "0123456789abcdef0123456789abcdef",
+			"productId": "prod-2",
+			"expected": "aebcd9cd2f04700106e00eb178f731cdec7116aa1cff0c9ef8a40db89af770fa"
+		},
+		{
+			"machineId": "11111111-2222-3333-4444-555555555555",
+			"productId": "prod-1",
+			"expected": "fa77810635a5d2d4351973ae11ef4d987e2b3c51282950125a264a8160953569"
+		},
+		{
+			"machineId": "",
+			"productId": "prod-1",
+			"expected": "deeebad69f60eb7d4f55679ae7ee22fdfc951d5eff81aab5d7ee58e382201715"
+		},
+		{
+			"machineId": "machine-1",
+			"productId": "",
+			"expected": "ecda8a186d313b3587b0c48005f035ead76e4117b9fbf4c27f751635659dd6ea"
+		},
+		{
+			"machineId": "",
+			"productId": "",
+			"expected": "3e61258ebf152d933ded58d2fd17a366867460a1f527cc8b881b83feb9df6801"
+		},
+		{
+			"machineId": "mäschine-ñ-机器-🚀",
+			"productId": "prod-1",
+			"expected": "f59b16ad1060ffe04e5b85fc70956f16927adee97b42dbdd7ad734559a500765"
+		},
+		{
+			"machineId": " machine-1\t",
+			"productId": "prod-1",
+			"expected": "578eb5c02c95a898df51ac10f3be882e5594bfe4910a190f92aab9b5cb9b1a5f"
+		},
+		{
+			"machineId": "machine-1",
+			"productId": "prödukt-✓",
+			"expected": "bb902335ef8e783d18f0d559aed687a8ffc37795361a19415f741e4a54e35879"
+		}
+	],
+	"normalize": [
+		{
+			"key": "macAddress",
+			"raw": " AA-BB:cc-DD ",
+			"normalized": "aabbccdd"
+		},
+		{
+			"key": "macAddress",
+			"raw": "aa:bb:cc:dd:ee:ff",
+			"normalized": "aabbccddeeff"
+		},
+		{
+			"key": "cpuId",
+			"raw": "  BFEBFBFF000906EA ",
+			"normalized": null
+		},
+		{
+			"key": "diskSerial",
+			"raw": "WD-WCC6Y1234567",
+			"normalized": "wd-wcc6y1234567"
+		},
+		{
+			"key": "motherboardUuid",
+			"raw": "4C4C4544-0042-3510-8039-B8C04F4D4E32",
+			"normalized": "4c4c4544-0042-3510-8039-b8c04f4d4e32"
+		},
+		{
+			"key": "diskSerial",
+			"raw": "   ",
+			"normalized": null
+		},
+		{
+			"key": "motherboardUuid",
+			"raw": "",
+			"normalized": null
+		},
+		{
+			"key": "somethingElse",
+			"raw": "x",
+			"normalized": null
+		},
+		{
+			"key": "diskSerial",
+			"raw": "\tWD-123\n",
+			"normalized": "wd-123"
+		},
+		{
+			"key": "diskSerial",
+			"raw": "\r\n\u000b\fWD-123\u000b",
+			"normalized": "wd-123"
+		},
+		{
+			"key": "diskSerial",
+			"raw": " WD-123 ",
+			"normalized": "wd-123"
+		},
+		{
+			"key": "diskSerial",
+			"raw": " WD-123　",
+			"normalized": "wd-123"
+		},
+		{
+			"key": "diskSerial",
+			"raw": " WD-123 ",
+			"normalized": "wd-123"
+		},
+		{
+			"key": "diskSerial",
+			"raw": "﻿WD-123﻿",
+			"normalized": "wd-123"
+		},
+		{
+			"key": "diskSerial",
+			"raw": "WD-123",
+			"normalized": "wd-123"
+		},
+		{
+			"key": "diskSerial",
+			"raw": "",
+			"normalized": ""
+		},
+		{
+			"key": "diskSerial",
+			"raw": "﻿",
+			"normalized": null
+		},
+		{
+			"key": "diskSerial",
+			"raw": " ﻿\t",
+			"normalized": null
+		},
+		{
+			"key": "diskSerial",
+			"raw": "WD 123 X",
+			"normalized": "wd 123 x"
+		},
+		{
+			"key": "motherboardUuid",
+			"raw": "ÄÖÜ-ÉÈ-ß",
+			"normalized": "äöü-éè-ß"
+		},
+		{
+			"key": "motherboardUuid",
+			"raw": "ΣΑΣ",
+			"normalized": "σας"
+		},
+		{
+			"key": "motherboardUuid",
+			"raw": "İSTANBUL",
+			"normalized": "i̇stanbul"
+		},
+		{
+			"key": "motherboardUuid",
+			"raw": "机器-🚀-ABC",
+			"normalized": "机器-🚀-abc"
+		},
+		{
+			"key": "macAddress",
+			"raw": " AA:BB-CC﻿",
+			"normalized": "aabbcc"
+		},
+		{
+			"key": "macAddress",
+			"raw": ":-:-",
+			"normalized": null
+		}
+	],
+	"components": [
+		{
+			"key": "macAddress",
+			"raw": " AA-BB:cc-DD ",
+			"productId": "prod-1",
+			"normalized": "aabbccdd",
+			"expected": "591fe2f3628ad7f32fcb35edc87599f1dc90f3253160b658398d09945a86b4f6"
+		},
+		{
+			"key": "macAddress",
+			"raw": "aabbccdd",
+			"productId": "prod-1",
+			"normalized": "aabbccdd",
+			"expected": "591fe2f3628ad7f32fcb35edc87599f1dc90f3253160b658398d09945a86b4f6"
+		},
+		{
+			"key": "macAddress",
+			"raw": "aabbccdd",
+			"productId": "prod-2",
+			"normalized": "aabbccdd",
+			"expected": "f9662fe47d60c59ea2f3185b8d7698ca7ea41e3b47416b7d5fce7c2ae9d4c3b8"
+		},
+		{
+			"key": "diskSerial",
+			"raw": "WD-WCC6Y1234567",
+			"productId": "prod-1",
+			"normalized": "wd-wcc6y1234567",
+			"expected": "a92fc98a85d67742bd5323ab6c78fe283bff82dbcfe95ef81d262b21a7602e5a"
+		},
+		{
+			"key": "diskSerial",
+			"raw": "﻿WD-123﻿",
+			"productId": "prod-1",
+			"normalized": "wd-123",
+			"expected": "f2ef4b995c7d8cf89b14335997231aee1a8ee06e71af3655c53f946d400b800c"
+		},
+		{
+			"key": "diskSerial",
+			"raw": "WD-123",
+			"productId": "prod-1",
+			"normalized": "wd-123",
+			"expected": "29b3a9f0b992ea7551088b93d9ad3014e3917b9938a5d98183cde372898737c6"
+		},
+		{
+			"key": "motherboardUuid",
+			"raw": "ΣΑΣ",
+			"productId": "prod-1",
+			"normalized": "σας",
+			"expected": "b8d778c403775ba06fa500630ba737a3d64915b3603c606abf585e24c59a2bdf"
+		},
+		{
+			"key": "motherboardUuid",
+			"raw": "机器-🚀-ABC",
+			"productId": "prödukt-✓",
+			"normalized": "机器-🚀-abc",
+			"expected": "b337da660295c5000b6ab446f07a18f01523147ece6b894c4da31d545d40bd39"
+		},
+		{
+			"key": "cpuId",
+			"raw": "BFEBFBFF000906EA",
+			"productId": "prod-1",
+			"normalized": null,
+			"expected": null
+		},
+		{
+			"key": "diskSerial",
+			"raw": "WD-123",
+			"productId": "",
+			"normalized": "wd-123",
+			"expected": "fe5259b2fe1e28bcef606ac474ec8186f20a3217f38f1af809582816912bd9c0"
+		},
+		{
+			"key": "diskSerial",
+			"raw": "",
+			"productId": "prod-1",
+			"normalized": "",
+			"expected": "9f6667198a66c2ab12d71fc14847f23006720488362cd5680e5d0a440617e090"
+		}
+	]
+}

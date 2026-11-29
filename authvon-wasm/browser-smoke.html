@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!--
+  Optional browser harness for the `--target web` build.
+
+  Not part of the automated gate (that's smoke.mjs against pkg-node/) — this
+  page proves the SAME verification logic behaves identically once loaded
+  as a browser ESM module (WebAssembly.instantiateStreaming/instantiate),
+  which is the actual embedding shape a future verifyKit / browser SDK would
+  use. Serve this directory tree's parent (the directory holding `fixtures/`) with any
+  static file server and open /authvon-wasm/browser-smoke.html — e.g.:
+
+    cd <the directory holding fixtures/> && python3 -m http.server 8787
+    open http://127.0.0.1:8787/authvon-wasm/browser-smoke.html
+
+  Results are written both to the page (#out) and to `window.__smokeResult`
+  (`{ failures, done }`) for headless (Playwright) assertions.
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>authvon-wasm browser smoke</title>
+  </head>
+  <body>
+    <pre id="out">running…</pre>
+    <script type="module">
+      import init, {
+        verify_domain_token,
+        check_revocation,
+        host_matches,
+        version,
+      } from "./pkg-web/authvon_wasm.js";
+
+      const out = document.getElementById("out");
+      const lines = [];
+      function log(line) {
+        lines.push(line);
+        out.textContent = lines.join("\n");
+      }
+
+      let failures = 0;
+      function assertTrue(cond, label) {
+        log(`${cond ? "PASS" : "FAIL"} ${label}`);
+        if (!cond) failures += 1;
+      }
+      function assertEq(actual, expected, label) {
+        assertTrue(actual === expected, `${label} (expected=${expected}, actual=${actual})`);
+      }
+
+      async function readFixture(name) {
+        const res = await fetch(`../fixtures/${name}`);
+        if (!res.ok) throw new Error(`failed to fetch fixture ${name}: ${res.status}`);
+        return (await res.text()).trim();
+      }
+
+      async function main() {
+        await init();
+
+        const jwksJson = await readFixture("jwks.json");
+        const domainToken = await readFixture("domain_token.jwt");
+        const domainPayload = JSON.parse(await readFixture("domain_token.payload.json"));
+        const revocationJson = await readFixture("revocation_list.json");
+        const NOW_UNIX = 1_800_000_000;
+
+        log(`authvon-wasm version: ${version()}`);
+
+        const matchingHost = domainPayload.bind.hosts[0];
+        const matchResult = verify_domain_token(domainToken, jwksJson, matchingHost, undefined, NOW_UNIX);
+        assertEq(matchResult.licensed, true, "matching host: licensed === true");
+
+        const nonMatchingHost = "not-allowed.example.net";
+        const degradedResult = verify_domain_token(domainToken, jwksJson, nonMatchingHost, undefined, NOW_UNIX);
+        assertEq(degradedResult.licensed, false, "non-matching host: licensed === false");
+        assertEq(degradedResult.reason, "DOMAIN_NOT_ALLOWED", "non-matching host: reason === DOMAIN_NOT_ALLOWED");
+
+        assertTrue(host_matches("app.example.com", domainPayload.bind.hosts, false), "host_matches: exact host allowed");
+        assertTrue(!host_matches("evil.com", domainPayload.bind.hosts, false), "host_matches: unrelated host rejected");
+
+        const revokedId = "e1111111-1111-4111-8111-111111111111";
+        const unknownId = "not-a-revoked-license-id";
+        assertTrue(check_revocation(revocationJson, jwksJson, revokedId) === true, "check_revocation: known revoked id → true");
+        assertTrue(check_revocation(revocationJson, jwksJson, unknownId) === false, "check_revocation: unknown id → false");
+
+        log("---");
+        log(failures > 0 ? `${failures} assertion(s) FAILED` : "All assertions passed in the browser (WASM target=web).");
+        window.__smokeResult = { failures, done: true };
+      }
+
+      main().catch((err) => {
+        log(`FATAL: ${err && err.stack ? err.stack : err}`);
+        window.__smokeResult = { failures: -1, done: true, error: String(err) };
+      });
+    </script>
+  </body>
+</html>

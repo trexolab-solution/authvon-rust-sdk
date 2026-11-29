@@ -1,0 +1,44 @@
+[
+  {
+    "name": "no mark",
+    "high_water": null,
+    "now": 1000,
+    "expected": "ok"
+  },
+  {
+    "name": "equal",
+    "high_water": 1000,
+    "now": 1000,
+    "expected": "ok"
+  },
+  {
+    "name": "clock ahead of mark",
+    "high_water": 1000,
+    "now": 5000,
+    "expected": "ok"
+  },
+  {
+    "name": "behind by exactly 300",
+    "high_water": 1300,
+    "now": 1000,
+    "expected": "ok"
+  },
+  {
+    "name": "behind by 301",
+    "high_water": 1301,
+    "now": 1000,
+    "expected": "CLOCK_ROLLED_BACK"
+  },
+  {
+    "name": "far behind",
+    "high_water": 1900000000,
+    "now": 1000000000,
+    "expected": "CLOCK_ROLLED_BACK"
+  },
+  {
+    "name": "zero mark",
+    "high_water": 0,
+    "now": 0,
+    "expected": "ok"
+  }
+]

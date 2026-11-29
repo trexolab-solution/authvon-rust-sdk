@@ -1,0 +1,98 @@
+[
+  {
+    "name": "no claims, never fetched",
+    "rev_max_age": null,
+    "first_conn_by": null,
+    "fetched_at": null,
+    "now": 1000,
+    "expected": "ok"
+  },
+  {
+    "name": "never fetched, before the deadline",
+    "rev_max_age": 100,
+    "first_conn_by": 1000,
+    "fetched_at": null,
+    "now": 999,
+    "expected": "ok"
+  },
+  {
+    "name": "never fetched, exactly at the deadline",
+    "rev_max_age": 100,
+    "first_conn_by": 1000,
+    "fetched_at": null,
+    "now": 1000,
+    "expected": "ok"
+  },
+  {
+    "name": "never fetched, one second past the deadline",
+    "rev_max_age": 100,
+    "first_conn_by": 1000,
+    "fetched_at": null,
+    "now": 1001,
+    "expected": "FIRST_CONNECTION_REQUIRED"
+  },
+  {
+    "name": "never fetched, no first_conn_by claim",
+    "rev_max_age": 100,
+    "first_conn_by": null,
+    "fetched_at": null,
+    "now": 9999,
+    "expected": "ok"
+  },
+  {
+    "name": "fetched, age exactly rev_max_age",
+    "rev_max_age": 100,
+    "first_conn_by": 50,
+    "fetched_at": 500,
+    "now": 600,
+    "expected": "ok"
+  },
+  {
+    "name": "fetched, one second older than rev_max_age",
+    "rev_max_age": 100,
+    "first_conn_by": 50,
+    "fetched_at": 500,
+    "now": 601,
+    "expected": "REVOCATION_LIST_STALE"
+  },
+  {
+    "name": "fetched, no rev_max_age claim",
+    "rev_max_age": null,
+    "first_conn_by": 50,
+    "fetched_at": 1,
+    "now": 9999,
+    "expected": "ok"
+  },
+  {
+    "name": "fetch made after first_conn_by still satisfies the first-connection rule",
+    "rev_max_age": 100,
+    "first_conn_by": 1000,
+    "fetched_at": 1500,
+    "now": 1550,
+    "expected": "ok"
+  },
+  {
+    "name": "fetched_at in the future (clock skew) is never stale",
+    "rev_max_age": 100,
+    "first_conn_by": null,
+    "fetched_at": 700,
+    "now": 600,
+    "expected": "ok"
+  },
+  {
+    "name": "rev_max_age zero, fetched just now",
+    "rev_max_age": 0,
+    "first_conn_by": null,
+    "fetched_at": 600,
+    "now": 600,
+    "expected": "ok"
+  },
+  {
+    "name": "rev_max_age zero, one second later",
+    "rev_max_age": 0,
+    "first_conn_by": null,
+    "fetched_at": 600,
+    "now": 601,
+    "expected": "REVOCATION_LIST_STALE"
+  }
+]

@@ -1,0 +1,498 @@
+{
+	"_sources": [
+		"ioreg -rd1 -c IOPlatformExpertDevice: format as printed by macOS ioreg(8) ('\"Key\" = \"value\"' lines inside a '{ }' block); keys IOPlatformUUID / IOPlatformSerialNumber (Apple IOKit IOPlatformExpert). Values below are synthetic.",
+		"system_profiler SPNVMeDataType / SPSerialATADataType: text layout of system_profiler(8) on Apple Silicon (Apple SSD Controller) and Intel (SATA chipset); a drive may print 'Serial Number: ---' (https://forums.macrumors.com/threads/any-m1-pro-max-ultra-owners-with-4-or-8tb-ssd-willing-to-share-a-bit-of-ioreg-output.2341440/).",
+		"networksetup -listallhardwareports: 'Hardware Port: / Device: / Ethernet Address:' blocks (networksetup(8), https://ss64.com/mac/networksetup.html); ifconfig shows the private Wi-Fi address on macOS 15 (https://kb.wisc.edu/remote-instruction/page.php?id=141290).",
+		"reg query ... /v MachineGuid /reg:64: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/reg-query (value name and REG_SZ are printed verbatim, not localised; exit code 1 on failure).",
+		"Windows probe: Win32_ComputerSystem Manufacturer/Model ('Microsoft Corporation' / 'Virtual Machine' on a Hyper-V guest: https://learn.microsoft.com/en-us/archive/technet-wiki/942.hyper-v-how-to-detect-if-a-computer-is-a-vm-using-script); HypervisorPresent is also True on a physical host running VBS/Hyper-V (https://devblogs.microsoft.com/scripting/use-powershell-to-detect-if-hypervisor-is-present/); MSFT_NetAdapter PermanentAddress / NdisPhysicalMedium (10 = Bluetooth) / PnPDeviceID (https://learn.microsoft.com/en-us/previous-versions/windows/desktop/legacy/hh968170(v=vs.85)); Win32_NetworkAdapter is deprecated and its PhysicalAdapter flag admits virtual adapters (https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-networkadapter); NVMe Win32_DiskDrive.SerialNumber is the EUI-64 form '0025_38B6_71B2_DF3C.'."
+	],
+	"machineIdLinux": [
+		{
+			"raw": "0123456789abcdef0123456789abcdef\n",
+			"expected": "0123456789abcdef0123456789abcdef"
+		},
+		{
+			"raw": "uninitialized\n",
+			"expected": null
+		},
+		{
+			"raw": "  \n",
+			"expected": null
+		}
+	],
+	"cgroupContainer": [
+		{
+			"raw": "12:pids:/docker/abc123\n",
+			"expected": true
+		},
+		{
+			"raw": "0::/kubepods/burstable/pod1\n",
+			"expected": true
+		},
+		{
+			"raw": "0::/user.slice/user-1000.slice/session-2.scope\n",
+			"expected": false
+		}
+	],
+	"cpuinfoHypervisor": [
+		{
+			"raw": "flags\t\t: fpu vme de pse tsc msr pae mce cx8 apic hypervisor lahf_lm\n",
+			"expected": true
+		},
+		{
+			"raw": "flags\t\t: fpu vme de pse tsc msr pae mce cx8 apic lahf_lm\n",
+			"expected": false
+		}
+	],
+	"ioreg": [
+		{
+			"raw": "+-o Root  <class IORegistryEntry>\n    {\n      \"IOPlatformUUID\" = \"11111111-2222-3333-4444-555555555555\"\n      \"IOPlatformSerialNumber\" = \"C02ABC123DEF\"\n    }\n",
+			"key": "IOPlatformUUID",
+			"expected": "11111111-2222-3333-4444-555555555555"
+		},
+		{
+			"raw": "+-o Root  <class IORegistryEntry>\n    {\n      \"IOPlatformUUID\" = \"11111111-2222-3333-4444-555555555555\"\n      \"IOPlatformSerialNumber\" = \"C02ABC123DEF\"\n    }\n",
+			"key": "IOPlatformSerialNumber",
+			"expected": "C02ABC123DEF"
+		},
+		{
+			"raw": "nothing here\n",
+			"key": "IOPlatformUUID",
+			"expected": null
+		},
+		{
+			"raw": "+-o J316sAP  <class IOPlatformExpertDevice, id 0x100000202, registered, matched, active, busy 0 (180 ms), retain 39>\n    {\n      \"IOPolledInterface\" = \"AppleARMWatchdogTimerHibernateHandler is not serializable\"\n      \"#address-cells\" = <02000000>\n      \"AAPL,phandle\" = <01000000>\n      \"IOPlatformSerialNumber\" = \"FVFXC0ABCD12\"\n      \"IOBusyInterest\" = \"IOCommand is not serializable\"\n      \"target-type\" = <\"J316s\">\n      \"manufacturer\" = <\"Apple Inc.\">\n      \"compatible\" = <\"J316sAP\",\"MacBookPro18,1\",\"AppleARM\">\n      \"IOPlatformUUID\" = \"8E2B4A6C-1D3F-5A7B-9C0D-E1F2A3B4C5D6\"\n      \"serial-number\" = <46564658433041424344313200000000000000000000000000000000>\n      \"model\" = <\"MacBookPro18,1\">\n    }\n",
+			"key": "IOPlatformUUID",
+			"expected": "8E2B4A6C-1D3F-5A7B-9C0D-E1F2A3B4C5D6"
+		},
+		{
+			"raw": "+-o J316sAP  <class IOPlatformExpertDevice, id 0x100000202, registered, matched, active, busy 0 (180 ms), retain 39>\n    {\n      \"IOPolledInterface\" = \"AppleARMWatchdogTimerHibernateHandler is not serializable\"\n      \"#address-cells\" = <02000000>\n      \"AAPL,phandle\" = <01000000>\n      \"IOPlatformSerialNumber\" = \"FVFXC0ABCD12\"\n      \"IOBusyInterest\" = \"IOCommand is not serializable\"\n      \"target-type\" = <\"J316s\">\n      \"manufacturer\" = <\"Apple Inc.\">\n      \"compatible\" = <\"J316sAP\",\"MacBookPro18,1\",\"AppleARM\">\n      \"IOPlatformUUID\" = \"8E2B4A6C-1D3F-5A7B-9C0D-E1F2A3B4C5D6\"\n      \"serial-number\" = <46564658433041424344313200000000000000000000000000000000>\n      \"model\" = <\"MacBookPro18,1\">\n    }\n",
+			"key": "IOPlatformSerialNumber",
+			"expected": "FVFXC0ABCD12"
+		}
+	],
+	"regMachineGuid": [
+		{
+			"raw": "\r\nHKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Cryptography\r\n    MachineGuid    REG_SZ    aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\r\n\r\n",
+			"expected": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+		},
+		{
+			"raw": "ERROR: The system was unable to find the specified registry key or value.\r\n",
+			"expected": null
+		},
+		{
+			"raw": "\nHKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Cryptography\n    MachineGuid    REG_SZ    aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee   \n",
+			"expected": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+		},
+		{
+			"raw": "\ufeff    MachineGuid    REG_SZ    aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\r\n",
+			"expected": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+		},
+		{
+			"raw": "",
+			"expected": null
+		}
+	],
+	"kvLines": [
+		{
+			"raw": "uuid=4C4C4544-0042-3510-8039-B8C04F4D4E32\r\ndisk=WD-WCC6Y1234567\r\nmac=AA:BB:CC:DD:EE:FF\r\nvm=False\r\nempty=\r\n",
+			"expected": {
+				"uuid": "4C4C4544-0042-3510-8039-B8C04F4D4E32",
+				"disk": "WD-WCC6Y1234567",
+				"mac": "AA:BB:CC:DD:EE:FF",
+				"vm": "False"
+			}
+		},
+		{
+			"raw": "\ufeffuuid=4C4C4544-0042-3510-8039-B8C04F4D4E32\r\nhost=Alice-Laptop  \r\n",
+			"expected": {
+				"uuid": "4C4C4544-0042-3510-8039-B8C04F4D4E32",
+				"host": "Alice-Laptop"
+			}
+		}
+	],
+	"systemProfilerSerial": [
+		{
+			"raw": "NVMExpress:\n\n    Samsung SSD 970:\n\n      Capacity: 500 GB\n      Serial Number: S4EVNX0M123456\n",
+			"expected": "S4EVNX0M123456"
+		},
+		{
+			"raw": "no serial here\n",
+			"expected": null
+		},
+		{
+			"raw": "NVMExpress:\n\n    Apple SSD Controller:\n\n        APPLE SSD AP0512Q:\n\n          Capacity: 500.28 GB (500,277,792,768 bytes)\n          TRIM Support: Yes\n          Model: APPLE SSD AP0512Q\n          Revision: 387.100.\n          Serial Number: 0ba0123456789abc\n          Detachable Drive: No\n          BSD Name: disk0\n          Partition Map Type: Unknown\n          Removable Media: No\n          Volumes:\n            disk0s1:\n              Capacity: 524.3 MB (524,288,000 bytes)\n              BSD Name: disk0s1\n              Content: Apple_APFS_ISC\n\n",
+			"expected": "0ba0123456789abc"
+		},
+		{
+			"raw": "SATA/SATA Express:\n\n    Intel 7 Series Chipset:\n\n      Vendor: Intel\n      Product: 7 Series Chipset\n      Link Speed: 6 Gigabit\n      Negotiated Link Speed: 6 Gigabit\n      Physical Interconnect: SATA\n      Description: AHCI Version 1.30 Supported\n\n        APPLE SSD SM256E:\n\n          Capacity: 251 GB (251,000,193,024 bytes)\n          Model: APPLE SSD SM256E                        \n          Revision: CXM09A1Q\n          Serial Number: S1K4NYAF123456      \n          Native Command Queuing: Yes\n          Queue Depth: 32\n",
+			"expected": "S1K4NYAF123456"
+		},
+		{
+			"raw": "NVMExpress:\n\n    Generic SSD Controller:\n\n        External NVMe:\n\n          Serial Number: ---\n\nSATA/SATA Express:\n\n    Intel 7 Series Chipset:\n\n      Vendor: Intel\n      Product: 7 Series Chipset\n      Link Speed: 6 Gigabit\n      Negotiated Link Speed: 6 Gigabit\n      Physical Interconnect: SATA\n      Description: AHCI Version 1.30 Supported\n\n        APPLE SSD SM256E:\n\n          Capacity: 251 GB (251,000,193,024 bytes)\n          Model: APPLE SSD SM256E                        \n          Revision: CXM09A1Q\n          Serial Number: S1K4NYAF123456      \n          Native Command Queuing: Yes\n          Queue Depth: 32\n",
+			"expected": "S1K4NYAF123456"
+		},
+		{
+			"raw": "NVMExpress:\n\n          Serial Number:   \n",
+			"expected": null
+		}
+	],
+	"ifconfigEther": [
+		{
+			"raw": "en0: flags=8863<UP>\n\tether a4:83:e7:12:34:56 \n\tinet 192.168.1.5\n",
+			"expected": "a4:83:e7:12:34:56"
+		},
+		{
+			"raw": "lo0: flags=8049<UP>\n",
+			"expected": null
+		}
+	],
+	"usableHardwareId": [
+		{
+			"raw": "4C4C4544-0042-3510-8039-B8C04F4D4E32\n",
+			"expected": "4C4C4544-0042-3510-8039-B8C04F4D4E32"
+		},
+		{
+			"raw": "00000000-0000-0000-0000-000000000000",
+			"expected": null
+		},
+		{
+			"raw": "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF",
+			"expected": null
+		},
+		{
+			"raw": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+			"expected": null
+		},
+		{
+			"raw": "03000200-0400-0500-0006-000700080009",
+			"expected": null
+		},
+		{
+			"raw": "To Be Filled By O.E.M.",
+			"expected": null
+		},
+		{
+			"raw": "Default string\n",
+			"expected": null
+		},
+		{
+			"raw": "None",
+			"expected": null
+		},
+		{
+			"raw": "Not Specified",
+			"expected": null
+		},
+		{
+			"raw": "0000000000000000",
+			"expected": null
+		},
+		{
+			"raw": "  ",
+			"expected": null
+		},
+		{
+			"raw": "-",
+			"expected": null
+		},
+		{
+			"raw": "---",
+			"expected": null
+		},
+		{
+			"raw": "\ufeff",
+			"expected": null
+		},
+		{
+			"raw": "\ufeff00000000-0000-0000-0000-000000000000",
+			"expected": null
+		},
+		{
+			"raw": "\ufeffWD-WCC6Y1234567\n",
+			"expected": "WD-WCC6Y1234567"
+		},
+		{
+			"raw": " WD-WCC6Y1234567 ",
+			"expected": "WD-WCC6Y1234567"
+		},
+		{
+			"raw": "0025_38B6_71B2_DF3C.",
+			"expected": "0025_38B6_71B2_DF3C."
+		},
+		{
+			"raw": "0000_0000_0000_0000.",
+			"expected": null
+		},
+		{
+			"raw": "S1K4NYAF123456      ",
+			"expected": "S1K4NYAF123456"
+		}
+	],
+	"firstUsableMac": [
+		{
+			"raw": [
+				"00:00:00:00:00:00",
+				"aa:bb:cc:dd:ee:01",
+				"aa:bb:cc:dd:ee:02"
+			],
+			"expected": "aa:bb:cc:dd:ee:01"
+		},
+		{
+			"raw": [
+				"  ",
+				"00:00:00:00:00:00"
+			],
+			"expected": null
+		},
+		{
+			"raw": [
+				" aa:bb:cc:dd:ee:03\n"
+			],
+			"expected": "aa:bb:cc:dd:ee:03"
+		}
+	],
+	"usableMac": [
+		{
+			"raw": "a4:83:e7:12:34:56",
+			"expected": "a4:83:e7:12:34:56"
+		},
+		{
+			"raw": "A4-83-E7-12-34-56",
+			"expected": "A4-83-E7-12-34-56"
+		},
+		{
+			"raw": "A483E7123456",
+			"expected": "A483E7123456"
+		},
+		{
+			"raw": " a4:83:e7:12:34:56\r",
+			"expected": "a4:83:e7:12:34:56"
+		},
+		{
+			"raw": "36:12:34:56:78:01",
+			"expected": null
+		},
+		{
+			"raw": "DA-12-34-56-78-9A",
+			"expected": null
+		},
+		{
+			"raw": "01:00:5e:00:00:01",
+			"expected": null
+		},
+		{
+			"raw": "00:00:00:00:00:00",
+			"expected": null
+		},
+		{
+			"raw": "FF:FF:FF:FF:FF:FF",
+			"expected": null
+		},
+		{
+			"raw": "N/A",
+			"expected": null
+		},
+		{
+			"raw": "a4:83:e7:12:34",
+			"expected": null
+		},
+		{
+			"raw": "",
+			"expected": null
+		}
+	],
+	"networksetupMac": [
+		{
+			"raw": "\nHardware Port: Ethernet Adapter (en4)\nDevice: en4\nEthernet Address: 3a:12:34:56:78:9a\n\nHardware Port: Thunderbolt Bridge\nDevice: bridge0\nEthernet Address: 36:12:34:56:78:00\n\nHardware Port: Wi-Fi\nDevice: en0\nEthernet Address: a4:83:e7:12:34:56\n\nHardware Port: Thunderbolt 1\nDevice: en1\nEthernet Address: 36:12:34:56:78:01\n\nVLAN Configurations\n===================\n",
+			"expected": "a4:83:e7:12:34:56"
+		},
+		{
+			"raw": "\nHardware Port: Thunderbolt 1\nDevice: en2\nEthernet Address: 82:0a:bb:cc:dd:01\n\nHardware Port: Bluetooth PAN\nDevice: en10\nEthernet Address: 14:98:77:aa:bb:cd\n\nHardware Port: Wi-Fi\nDevice: en3\nEthernet Address: 14:98:77:aa:bb:cc\n\nVLAN Configurations\n===================\n",
+			"expected": "14:98:77:aa:bb:cc"
+		},
+		{
+			"raw": "\nHardware Port: Thunderbolt Bridge\nDevice: bridge0\nEthernet Address: N/A\n\nHardware Port: Wi-Fi\nDevice: en0\nEthernet Address: N/A\n",
+			"expected": null
+		},
+		{
+			"raw": "",
+			"expected": null
+		}
+	],
+	"windowsVm": [
+		{
+			"maker": "Microsoft Corporation",
+			"model": "Virtual Machine",
+			"expected": true
+		},
+		{
+			"maker": "Microsoft Corporation",
+			"model": "Surface Laptop 5",
+			"expected": false
+		},
+		{
+			"maker": "VMware, Inc.",
+			"model": "VMware7,1",
+			"expected": true
+		},
+		{
+			"maker": "innotek GmbH",
+			"model": "VirtualBox",
+			"expected": true
+		},
+		{
+			"maker": "QEMU",
+			"model": "Standard PC (Q35 + ICH9, 2009)",
+			"expected": true
+		},
+		{
+			"maker": "Xen",
+			"model": "HVM domU",
+			"expected": true
+		},
+		{
+			"maker": "Amazon EC2",
+			"model": "m5.large",
+			"expected": true
+		},
+		{
+			"maker": "Google",
+			"model": "Google Compute Engine",
+			"expected": true
+		},
+		{
+			"maker": "Parallels International GmbH.",
+			"model": "Parallels ARM Virtual Machine",
+			"expected": true
+		},
+		{
+			"maker": "Dell Inc.",
+			"model": "OptiPlex 7090",
+			"expected": false
+		},
+		{
+			"maker": "LENOVO",
+			"model": "20XW0026US",
+			"expected": false
+		},
+		{
+			"maker": "",
+			"model": "",
+			"expected": false
+		}
+	],
+	"windowsProbe": [
+		{
+			"_case": "physical laptop: BOM, CRLF, NVMe EUI-64 serial, Bluetooth and USB NICs listed before the built-in Wi-Fi",
+			"raw": "\ufeffmaker=Dell Inc.\r\nmodel=Latitude 7440\r\nuuid=4C4C4544-0042-3510-8039-B8C04F4D4E32\r\nsysdisk=0025_38B6_71B2_DF3C.\r\ndisk=AA00000000001234\r\ndisk=0025_38B6_71B2_DF3C.\r\nnic=BTH,10,A0B1C2D3E4F0,A0-B1-C2-D3-E4-F0\r\nnic=USB,14,00E04C680001,00-E0-4C-68-00-01\r\nnic=PCI,9,F8E4E3123456,F8-E4-E3-12-34-56\r\nhost=Alice-Laptop\r\n",
+			"expected": {
+				"motherboardUuid": "4C4C4544-0042-3510-8039-B8C04F4D4E32",
+				"diskSerial": "0025_38B6_71B2_DF3C.",
+				"macAddress": "F8E4E3123456",
+				"isVirtualMachine": false,
+				"hostName": "Alice-Laptop"
+			}
+		},
+		{
+			"_case": "Hyper-V / Azure guest: VM by model, blank disk serials",
+			"raw": "maker=Microsoft Corporation\r\nmodel=Virtual Machine\r\nuuid=7A1B2C3D-4E5F-6071-8293-A4B5C6D7E8F9\r\nsysdisk=\r\ndisk=\r\nnic=VMBUS,14,00155D01A2B3,00-15-5D-01-A2-B3\r\nhost=WIN-AZ01\r\n",
+			"expected": {
+				"motherboardUuid": "7A1B2C3D-4E5F-6071-8293-A4B5C6D7E8F9",
+				"diskSerial": null,
+				"macAddress": "00155D01A2B3",
+				"isVirtualMachine": true,
+				"hostName": "WIN-AZ01"
+			}
+		},
+		{
+			"_case": "white-box desktop: placeholder UUID, no system-disk association, unset NVMe EUI then a padded SATA serial, random current MAC skipped",
+			"raw": "maker=System manufacturer\r\nmodel=System Product Name\r\nuuid=03000200-0400-0500-0006-000700080009\r\ndisk=0000_0000_0000_0000.\r\ndisk=      WD-WCC6Y1234567\r\nnic=PCI,14,,DA-12-34-56-78-9A\r\nnic=PCI,14,,00-D8-61-12-34-56\r\n",
+			"expected": {
+				"motherboardUuid": null,
+				"diskSerial": "WD-WCC6Y1234567",
+				"macAddress": "00-D8-61-12-34-56",
+				"isVirtualMachine": false,
+				"hostName": null
+			}
+		},
+		{
+			"_case": "two built-in NICs, LF line endings: the lowest address wins whatever the listing order; all-F UUID skipped",
+			"raw": "maker=LENOVO\nmodel=20XW0026US\nuuid=FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF\nsysdisk=S4EVNX0M123456\nnic=PCI,14,3C7C3F000002,3C-7C-3F-00-00-02\nnic=PCI,9,3C7C3F000001,3C-7C-3F-00-00-01\nhost=build-07\n",
+			"expected": {
+				"motherboardUuid": null,
+				"diskSerial": "S4EVNX0M123456",
+				"macAddress": "3C7C3F000001",
+				"isVirtualMachine": false,
+				"hostName": "build-07"
+			}
+		},
+		{
+			"_case": "VMware guest",
+			"raw": "maker=VMware, Inc.\r\nmodel=VMware20,1\r\nuuid=564D1A2B-3C4D-5E6F-7A8B-9C0D1E2F3A4B\r\nsysdisk=6000c29a1b2c3d4e5f6a7b8c9d0e1f2a\r\nnic=PCI,14,005056A1B2C3,00-50-56-A1-B2-C3\r\nhost=vm-ci\r\n",
+			"expected": {
+				"motherboardUuid": "564D1A2B-3C4D-5E6F-7A8B-9C0D1E2F3A4B",
+				"diskSerial": "6000c29a1b2c3d4e5f6a7b8c9d0e1f2a",
+				"macAddress": "005056A1B2C3",
+				"isVirtualMachine": true,
+				"hostName": "vm-ci"
+			}
+		},
+		{
+			"_case": "PowerShell failed or produced nothing",
+			"raw": "",
+			"expected": {
+				"motherboardUuid": null,
+				"diskSerial": null,
+				"macAddress": null,
+				"isVirtualMachine": false,
+				"hostName": null
+			}
+		}
+	],
+	"probeCommands": {
+		"macos": {
+			"ioreg": [
+				"/usr/sbin/ioreg",
+				"-rd1",
+				"-c",
+				"IOPlatformExpertDevice"
+			],
+			"vmm": [
+				"/usr/sbin/sysctl",
+				"-n",
+				"kern.hv_vmm_present"
+			],
+			"disks": [
+				"/usr/sbin/system_profiler",
+				"SPNVMeDataType",
+				"SPSerialATADataType"
+			],
+			"ports": [
+				"/usr/sbin/networksetup",
+				"-listallhardwareports"
+			],
+			"en0": [
+				"/sbin/ifconfig",
+				"en0"
+			]
+		},
+		"windows": {
+			"reg": [
+				"reg.exe",
+				"query",
+				"HKLM\\SOFTWARE\\Microsoft\\Cryptography",
+				"/v",
+				"MachineGuid",
+				"/reg:64"
+			],
+			"powershell": [
+				"WindowsPowerShell\\v1.0\\powershell.exe",
+				"-NoProfile",
+				"-NonInteractive",
+				"-Command",
+				"try{[Console]::OutputEncoding=New-Object System.Text.UTF8Encoding $false}catch{}\n$c=Get-CimInstance Win32_ComputerSystem\n\"maker=$($c.Manufacturer)\";\"model=$($c.Model)\"\n\"uuid=$((Get-CimInstance Win32_ComputerSystemProduct).UUID)\"\nforeach($x in @(Get-CimInstance Win32_LogicalDisk -Filter \"DeviceID='$env:SystemDrive'\"|Get-CimAssociatedInstance -ResultClassName Win32_DiskPartition|Get-CimAssociatedInstance -ResultClassName Win32_DiskDrive)){\"sysdisk=$($x.SerialNumber)\"}\nforeach($x in @(Get-CimInstance Win32_DiskDrive|Sort-Object Index)){\"disk=$($x.SerialNumber)\"}\nforeach($n in @(Get-NetAdapter -Physical)){\"nic=$(($n.PnPDeviceID -split '\\\\')[0]),$($n.NdisPhysicalMedium),$($n.PermanentAddress),$($n.MacAddress)\"}\n\"host=$(try{[System.Net.Dns]::GetHostName()}catch{$env:COMPUTERNAME})\""
+			]
+		}
+	}
+}

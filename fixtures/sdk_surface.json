@@ -1,0 +1,1274 @@
+{
+	"scope": "The public methods of AuthvonClient (with their parameters), the fields of the option and result types, the defaults of ClientConfig and CheckUpdateOptions, the error codes each SDK emits, and the crate-root / package-root exports. A change to the public surface changes this file first. The SDKs differ only in language idiom: every remaining difference carries kind \"idiom\" and a reason; no other kind is allowed (both surface tests fail on one).",
+	"operations": [
+		{
+			"ts": "activate",
+			"rust": [
+				"activate"
+			],
+			"params": [
+				"input?"
+			],
+			"rustParams": {
+				"activate": [
+					"input"
+				]
+			},
+			"note": "Optional in TS; Rust passes the options struct by value (use ..Default::default())."
+		},
+		{
+			"ts": "validate",
+			"rust": [
+				"validate",
+				"validate_with"
+			],
+			"params": [
+				"opts?"
+			],
+			"rustParams": {
+				"validate": [],
+				"validate_with": [
+					"opts"
+				]
+			},
+			"note": "Rust has no optional arguments, so the options form is a second method."
+		},
+		{
+			"ts": "deactivate",
+			"rust": [
+				"deactivate"
+			],
+			"params": [
+				"activationId"
+			],
+			"rustParams": {
+				"deactivate": [
+					"activation_id"
+				]
+			}
+		},
+		{
+			"ts": "transferTo",
+			"rust": [
+				"transfer_to"
+			],
+			"params": [
+				"options?"
+			],
+			"rustParams": {
+				"transfer_to": [
+					"opts"
+				]
+			}
+		},
+		{
+			"ts": "acquireSeat",
+			"rust": [
+				"acquire_seat"
+			],
+			"params": [
+				"options?"
+			],
+			"rustParams": {
+				"acquire_seat": [
+					"opts"
+				]
+			}
+		},
+		{
+			"ts": "releaseSeat",
+			"rust": [
+				"release_seat"
+			],
+			"params": [],
+			"rustParams": {
+				"release_seat": []
+			}
+		},
+		{
+			"ts": "isRevoked",
+			"rust": [
+				"is_revoked"
+			],
+			"params": [
+				"licenseId"
+			],
+			"rustParams": {
+				"is_revoked": [
+					"license_id"
+				]
+			}
+		},
+		{
+			"ts": "getClockSkewMs",
+			"rust": [
+				"get_clock_skew_ms"
+			],
+			"params": [],
+			"rustParams": {
+				"get_clock_skew_ms": []
+			}
+		},
+		{
+			"ts": "reportUsage",
+			"rust": [
+				"report_usage"
+			],
+			"params": [
+				"report"
+			],
+			"rustParams": {
+				"report_usage": [
+					"report"
+				]
+			}
+		},
+		{
+			"ts": "flushUsage",
+			"rust": [
+				"flush_usage"
+			],
+			"params": [],
+			"rustParams": {
+				"flush_usage": []
+			}
+		},
+		{
+			"ts": "getUsage",
+			"rust": [
+				"get_usage"
+			],
+			"params": [],
+			"rustParams": {
+				"get_usage": []
+			}
+		},
+		{
+			"ts": "checkForUpdate",
+			"rust": [
+				"check_for_update"
+			],
+			"params": [
+				"options"
+			],
+			"rustParams": {
+				"check_for_update": [
+					"opts"
+				]
+			}
+		},
+		{
+			"ts": "downloadArtifact",
+			"rust": [
+				"download_artifact"
+			],
+			"params": [
+				"artifactId",
+				"options"
+			],
+			"rustParams": {
+				"download_artifact": [
+					"artifact_id",
+					"options"
+				]
+			}
+		},
+		{
+			"ts": "start",
+			"rust": [
+				"start"
+			],
+			"params": [],
+			"rustParams": {
+				"start": []
+			}
+		},
+		{
+			"ts": "stop",
+			"rust": [
+				"stop"
+			],
+			"params": [],
+			"rustParams": {
+				"stop": []
+			}
+		},
+		{
+			"ts": "registerExitCleanup",
+			"rust": [
+				"register_exit_cleanup"
+			],
+			"params": [],
+			"rustParams": {
+				"register_exit_cleanup": []
+			}
+		},
+		{
+			"ts": "ensureLicenseId",
+			"rust": [
+				"ensure_license_id"
+			],
+			"params": [],
+			"rustParams": {
+				"ensure_license_id": []
+			}
+		},
+		{
+			"ts": "ensureProductId",
+			"rust": [
+				"ensure_product_id"
+			],
+			"params": [],
+			"rustParams": {
+				"ensure_product_id": []
+			}
+		},
+		{
+			"ts": "ensurePublicKeys",
+			"rust": [
+				"ensure_public_keys"
+			],
+			"params": [
+				"force?"
+			],
+			"rustParams": {
+				"ensure_public_keys": [
+					"force"
+				]
+			},
+			"note": "Rust takes an explicit bool (no default arguments); false is the TS default. Ignored when the key is pinned, in both."
+		}
+	],
+	"ignored": {
+		"ts": [
+			"constructor"
+		],
+		"rust": [
+			"new"
+		],
+		"note": "Construction is language idiom. Items marked #[doc(hidden)] in Rust (refresh_revocation_cache, refresh_revocation_if_stale, and the root items under exports.rustHidden) are internal helpers the integration tests call; they are not public surface. TypeScript `private` methods are likewise not public (the test reads them from the class source)."
+	},
+	"options": {
+		"ActivateInput": [
+			"deviceFingerprint",
+			"deviceName",
+			"deviceMetadata",
+			"userRef"
+		],
+		"ValidateOptions": [
+			"userRef",
+			"deviceMetadata",
+			"deviceFingerprint"
+		],
+		"TransferOptions": [
+			"fromDeviceFingerprint",
+			"toDeviceFingerprint",
+			"toDeviceName",
+			"toDeviceMetadata"
+		],
+		"AcquireSeatOptions": [
+			"deviceFingerprint",
+			"offline",
+			"durationSeconds"
+		],
+		"CheckUpdateOptions": [
+			"platform",
+			"arch",
+			"channel",
+			"currentVersion"
+		],
+		"DomainVerifyOptions": [
+			"publicKey",
+			"host",
+			"enforcement",
+			"nowUnix",
+			"expectedIssuer"
+		],
+		"ClientConfig": [
+			"endpoint",
+			"licenseKey",
+			"publicKey",
+			"storage",
+			"timeoutMs",
+			"revocationCheckIntervalSeconds",
+			"encryptCache",
+			"usageFlushIntervalMs",
+			"usageFlushBatchSize",
+			"userRef",
+			"deviceProbe",
+			"expectedIssuer"
+		],
+		"HostFacts": [
+			"machineId",
+			"hostName",
+			"motherboardUuid",
+			"diskSerial",
+			"macAddress",
+			"isContainer",
+			"isVirtualMachine"
+		],
+		"DownloadOptions": [
+			"destPath",
+			"resume",
+			"onProgress"
+		]
+	},
+	"renames": {
+		"ClientConfig": {
+			"endpoint": "base_url",
+			"timeoutMs": "timeout"
+		}
+	},
+	"idiom": [
+		{
+			"item": "createDomainSession",
+			"kind": "idiom",
+			"rust": "none",
+			"reason": "needs browser storage and fetch; the Rust SDK is not a browser SDK (verify_domain_token stays shared)"
+		},
+		{
+			"item": "ClientConfig.endpoint / timeoutMs",
+			"kind": "idiom",
+			"rust": "base_url / timeout: Duration",
+			"reason": "Rust naming and std::time::Duration"
+		},
+		{
+			"item": "ClientConfig.storage",
+			"kind": "idiom",
+			"rust": "Storage enum: Auto | File | Memory | Custom(Box<dyn StorageAdapter>)",
+			"reason": "The Rust form of the TS union \"auto\" | \"file\" | \"memory\" | StorageAdapter; TS \"localstorage\" is browser-only and has no native counterpart"
+		},
+		{
+			"item": "ClientConfig.publicKey",
+			"kind": "idiom",
+			"rust": "Option<String>",
+			"reason": "TS also takes string[]; Rust takes one string that may be a JWKS document listing several keys"
+		},
+		{
+			"item": "ClientConfig.deviceProbe",
+			"kind": "idiom",
+			"rust": "Option<Arc<dyn HostProbe>>",
+			"reason": "trait object instead of an interface; HostProbe::read is synchronous (the client runs it on a blocking thread), DeviceProbe.read returns a Promise"
+		},
+		{
+			"item": "ValidationResult.code",
+			"kind": "idiom",
+			"rust": "ValidationCode enum with Unknown(String)",
+			"reason": "typed enum; the wire string is the same, OFFLINE_VALID included (ValidationCode::OfflineValid)"
+		},
+		{
+			"item": "errors",
+			"kind": "idiom",
+			"rust": "AuthvonError enum",
+			"reason": "throw vs Result: the TS subclasses map to enum variants (see exports)"
+		},
+		{
+			"item": "Result fields",
+			"kind": "idiom",
+			"rust": "Option<T>",
+			"reason": "TS `x?: T | null` and Rust Option<T> are the same optional field"
+		},
+		{
+			"item": "string unions (Activation.status, LicenseSummary.status, MeterState.status, DomainVerifyOptions.enforcement)",
+			"kind": "idiom",
+			"rust": "String / Option<String>",
+			"reason": "Rust keeps the wire string, forward-compatible with a new value"
+		},
+		{
+			"item": "DownloadOptions.onProgress",
+			"kind": "idiom",
+			"rust": "Option<DownloadProgress> (= Arc<dyn Fn(u64, u64) + Send + Sync>)",
+			"reason": "the TS DownloadProgress function type as a shareable closure; same (downloadedBytes, totalBytes) arguments"
+		},
+		{
+			"item": "verifyDomainToken",
+			"kind": "idiom",
+			"rust": "fn verify_domain_token (synchronous)",
+			"reason": "TS is async because it loads the wasm core on first use; the Rust core is linked in"
+		},
+		{
+			"item": "reportUsage",
+			"kind": "idiom",
+			"rust": "fn report_usage (synchronous)",
+			"reason": "both only enqueue; TS keeps it async for API stability, Rust has nothing to await"
+		},
+		{
+			"item": "registerExitCleanup",
+			"kind": "idiom",
+			"rust": "fn register_exit_cleanup(self: &Arc<Self>)",
+			"reason": "the signal task outlives the call, so it holds an Arc of the client"
+		},
+		{
+			"item": "validate(opts?)",
+			"kind": "idiom",
+			"rust": "validate() and validate_with(opts)",
+			"reason": "Rust has no optional arguments"
+		}
+	],
+	"defaults": {
+		"ClientConfig": {
+			"timeoutMs": 10000,
+			"encryptCache": true,
+			"revocationCheckIntervalSeconds": 3600,
+			"usageFlushIntervalMs": 10000,
+			"usageFlushBatchSize": 100
+		},
+		"CheckUpdateOptions": {
+			"channel": "stable"
+		}
+	},
+	"results": {
+		"Activation": {
+			"rust": "Activation",
+			"fields": [
+				"id",
+				"licenseId",
+				"deviceFingerprint",
+				"deviceName",
+				"status",
+				"activatedAt",
+				"lastSeenAt",
+				"userRef"
+			]
+		},
+		"ValidationResult": {
+			"rust": "ValidationResult",
+			"fields": [
+				"valid",
+				"code",
+				"licenseId",
+				"features",
+				"expiresAt",
+				"product",
+				"meta",
+				"offlineToken",
+				"offlineTokenExpiresAt",
+				"offlineTokenRetryAt",
+				"inGrace",
+				"graceEndsAt",
+				"deviceChanged",
+				"deviceRebaselined",
+				"deviceMatchScoreBp"
+			]
+		},
+		"LeaseResult": {
+			"rust": "LeaseResult",
+			"fields": [
+				"leaseToken",
+				"expiresAt",
+				"isOffline",
+				"offlineToken",
+				"heartbeatIntervalSeconds"
+			]
+		},
+		"TransferResult": {
+			"rust": "TransferResult",
+			"fields": [
+				"from",
+				"to",
+				"transfersRemaining"
+			]
+		},
+		"MeterState": {
+			"rust": "MeterState",
+			"fields": [
+				"meterName",
+				"usageCount",
+				"usageLimit",
+				"overflowCount",
+				"remaining",
+				"status",
+				"lastResetAt",
+				"nextResetAt"
+			]
+		},
+		"UsageReportResult": {
+			"rust": "UsageReportResult",
+			"fields": [
+				"accepted",
+				"duplicates",
+				"blocked",
+				"meters"
+			]
+		},
+		"LatestArtifactResult": {
+			"rust": "LatestArtifactResult",
+			"fields": [
+				"artifact",
+				"updateAvailable"
+			]
+		},
+		"Artifact": {
+			"rust": "Artifact",
+			"fields": [
+				"id",
+				"productId",
+				"version",
+				"versionSortable",
+				"platform",
+				"arch",
+				"channel",
+				"status",
+				"yanked",
+				"yankedReason",
+				"releaseNotes",
+				"releaseNotesUrl",
+				"publishedAt",
+				"isSecurityUpdate",
+				"minSupportedFrom",
+				"sha256",
+				"sizeBytes",
+				"contentType",
+				"originalFilename"
+			]
+		},
+		"DownloadUrlResult": {
+			"rust": "DownloadUrl",
+			"fields": [
+				"download_url",
+				"expires_at",
+				"size_bytes",
+				"sha256",
+				"filename",
+				"content_type",
+				"yanked"
+			],
+			"note": "snake_case on the wire in both"
+		},
+		"LicenseSummary": {
+			"rust": "LicenseSummary",
+			"fields": [
+				"id",
+				"licenseKey",
+				"productId",
+				"productName",
+				"policyId",
+				"customerExternalId",
+				"customerEmail",
+				"status",
+				"fingerprint",
+				"expiresAt",
+				"lastSeenAt"
+			]
+		},
+		"DownloadResult": {
+			"rust": "DownloadResult",
+			"fields": [
+				"destPath",
+				"bytesWritten",
+				"sha256",
+				"resumed",
+				"artifact"
+			]
+		},
+		"DomainVerifyResult": {
+			"rust": "DomainVerifyResult",
+			"fields": [
+				"licensed",
+				"reason",
+				"host",
+				"hosts",
+				"enforcement",
+				"features",
+				"expiresAt",
+				"status"
+			]
+		},
+		"JwksKey": {
+			"rust": "JwksKey",
+			"fields": [
+				"kid",
+				"x"
+			],
+			"note": "element type of ensurePublicKeys(); kid is \"\" for a pinned key"
+		}
+	},
+	"fieldTypesNote": "The type category of every option and result field, checked against both SDKs' source text (each surface test documents its mapping table and its limits). Categories: string; number (any integer or float); boolean; bytes; path (TS string, Rust PathBuf); duration (Rust std::time::Duration); json (TS Record<string, unknown>, Rust serde_json::Value); callback (caller-supplied code: a TS function type or method-only interface, a Rust dyn Fn / dyn Trait); enum<Name> (a closed set of wire strings: a TS string-literal union or named alias of one, or plain string where the set is kept open; a Rust named enum, or String per the idiom 'string unions'); struct<Name> (a named result type, matched through results.<Name>.rust; TS may inline the object literal); array<category>. A trailing ? marks an optional / nullable field: TS `x?: T`, `T | null` or `T | undefined`; Rust `Option<T>`. Without it the field must be required and non-null in that SDK. A string entry means both SDKs have that category; an object entry carries a different category per SDK and must be an idiom with a reason.",
+	"fieldTypes": {
+		"ActivateInput": {
+			"deviceFingerprint": "string?",
+			"deviceName": "string?",
+			"deviceMetadata": "json?",
+			"userRef": "string?"
+		},
+		"ValidateOptions": {
+			"userRef": "string?",
+			"deviceMetadata": "json?",
+			"deviceFingerprint": "string?"
+		},
+		"TransferOptions": {
+			"fromDeviceFingerprint": "string?",
+			"toDeviceFingerprint": "string?",
+			"toDeviceName": "string?",
+			"toDeviceMetadata": "json?"
+		},
+		"AcquireSeatOptions": {
+			"deviceFingerprint": "string?",
+			"offline": "boolean?",
+			"durationSeconds": "number?"
+		},
+		"CheckUpdateOptions": {
+			"platform": "string",
+			"arch": "string",
+			"channel": "string?",
+			"currentVersion": "string?"
+		},
+		"DomainVerifyOptions": {
+			"publicKey": "string",
+			"host": "string",
+			"enforcement": "enum<DomainEnforcement>?",
+			"nowUnix": "number?",
+			"expectedIssuer": "string?"
+		},
+		"ClientConfig": {
+			"endpoint": "string",
+			"licenseKey": "string",
+			"publicKey": {
+				"ts": "string | array<string>?",
+				"rust": "string?",
+				"kind": "idiom",
+				"reason": "TS also takes a pinned key list; Rust takes one string that may be a JWKS document (see idiom ClientConfig.publicKey)"
+			},
+			"storage": {
+				"ts": "enum<Storage>?",
+				"rust": "enum<Storage>",
+				"kind": "idiom",
+				"reason": "Rust's constructor (ClientConfig::new / DownloadOptions::new) fills the default listed under defaults, so the field holds a concrete value; TS leaves it optional and applies the same default"
+			},
+			"timeoutMs": {
+				"ts": "number?",
+				"rust": "duration",
+				"kind": "idiom",
+				"reason": "milliseconds in TS, std::time::Duration in Rust (see idiom ClientConfig.endpoint / timeoutMs); ClientConfig::new fills the default, so the Rust field is not an Option"
+			},
+			"revocationCheckIntervalSeconds": {
+				"ts": "number?",
+				"rust": "number",
+				"kind": "idiom",
+				"reason": "Rust's constructor (ClientConfig::new / DownloadOptions::new) fills the default listed under defaults, so the field holds a concrete value; TS leaves it optional and applies the same default"
+			},
+			"encryptCache": {
+				"ts": "boolean?",
+				"rust": "boolean",
+				"kind": "idiom",
+				"reason": "Rust's constructor (ClientConfig::new / DownloadOptions::new) fills the default listed under defaults, so the field holds a concrete value; TS leaves it optional and applies the same default"
+			},
+			"usageFlushIntervalMs": {
+				"ts": "number?",
+				"rust": "number",
+				"kind": "idiom",
+				"reason": "Rust's constructor (ClientConfig::new / DownloadOptions::new) fills the default listed under defaults, so the field holds a concrete value; TS leaves it optional and applies the same default"
+			},
+			"usageFlushBatchSize": {
+				"ts": "number?",
+				"rust": "number",
+				"kind": "idiom",
+				"reason": "Rust's constructor (ClientConfig::new / DownloadOptions::new) fills the default listed under defaults, so the field holds a concrete value; TS leaves it optional and applies the same default"
+			},
+			"userRef": "string?",
+			"deviceProbe": "callback?",
+			"expectedIssuer": "string?"
+		},
+		"HostFacts": {
+			"machineId": "string?",
+			"hostName": "string?",
+			"motherboardUuid": "string?",
+			"diskSerial": "string?",
+			"macAddress": "string?",
+			"isContainer": "boolean",
+			"isVirtualMachine": "boolean"
+		},
+		"DownloadOptions": {
+			"destPath": "path",
+			"resume": {
+				"ts": "boolean?",
+				"rust": "boolean",
+				"kind": "idiom",
+				"reason": "Rust's constructor (ClientConfig::new / DownloadOptions::new) fills the default listed under defaults, so the field holds a concrete value; TS leaves it optional and applies the same default"
+			},
+			"onProgress": "callback?"
+		},
+		"Activation": {
+			"id": "string",
+			"licenseId": "string",
+			"deviceFingerprint": "string",
+			"deviceName": "string?",
+			"status": "enum<ActivationStatus>",
+			"activatedAt": "string",
+			"lastSeenAt": "string?",
+			"userRef": "string?"
+		},
+		"ValidationResult": {
+			"valid": "boolean",
+			"code": "enum<ValidationCode>",
+			"licenseId": "string?",
+			"features": "array<string>?",
+			"expiresAt": "string?",
+			"product": "struct<Product>?",
+			"meta": "json?",
+			"offlineToken": "string?",
+			"offlineTokenExpiresAt": "string?",
+			"offlineTokenRetryAt": "string?",
+			"inGrace": "boolean?",
+			"graceEndsAt": "string?",
+			"deviceChanged": "boolean?",
+			"deviceRebaselined": "boolean?",
+			"deviceMatchScoreBp": "number?"
+		},
+		"LeaseResult": {
+			"leaseToken": "string",
+			"expiresAt": "string",
+			"isOffline": "boolean",
+			"offlineToken": "string?",
+			"heartbeatIntervalSeconds": "number"
+		},
+		"TransferResult": {
+			"from": "struct<Activation>",
+			"to": "struct<Activation>",
+			"transfersRemaining": "number?"
+		},
+		"MeterState": {
+			"meterName": "string",
+			"usageCount": "number",
+			"usageLimit": "number?",
+			"overflowCount": "number",
+			"remaining": "number?",
+			"status": "enum<MeterStatus>",
+			"lastResetAt": "string?",
+			"nextResetAt": "string?"
+		},
+		"UsageReportResult": {
+			"accepted": "number",
+			"duplicates": "number",
+			"blocked": "number",
+			"meters": "array<struct<MeterState>>"
+		},
+		"LatestArtifactResult": {
+			"artifact": "struct<Artifact>",
+			"updateAvailable": "boolean"
+		},
+		"Artifact": {
+			"id": "string",
+			"productId": "string",
+			"version": "string",
+			"versionSortable": "string",
+			"platform": "string",
+			"arch": "string",
+			"channel": "string",
+			"status": "string",
+			"yanked": "boolean",
+			"yankedReason": "string?",
+			"releaseNotes": "string?",
+			"releaseNotesUrl": "string?",
+			"publishedAt": "string",
+			"isSecurityUpdate": "boolean",
+			"minSupportedFrom": "string?",
+			"sha256": "string",
+			"sizeBytes": "number",
+			"contentType": "string?",
+			"originalFilename": "string?"
+		},
+		"DownloadUrlResult": {
+			"download_url": "string",
+			"expires_at": "string",
+			"size_bytes": "number",
+			"sha256": "string",
+			"filename": "string?",
+			"content_type": "string?",
+			"yanked": "boolean"
+		},
+		"LicenseSummary": {
+			"id": "string",
+			"licenseKey": "string",
+			"productId": "string",
+			"productName": "string?",
+			"policyId": "string",
+			"customerExternalId": "string",
+			"customerEmail": "string?",
+			"status": "enum<LicenseStatus>",
+			"fingerprint": "string",
+			"expiresAt": "string?",
+			"lastSeenAt": "string?"
+		},
+		"DownloadResult": {
+			"destPath": "path",
+			"bytesWritten": "number",
+			"sha256": "string",
+			"resumed": "boolean",
+			"artifact": "struct<DownloadUrlResult>"
+		},
+		"DomainVerifyResult": {
+			"licensed": "boolean",
+			"reason": "string?",
+			"host": "string",
+			"hosts": "array<string>",
+			"enforcement": "string",
+			"features": "array<string>",
+			"expiresAt": "string?",
+			"status": "string?"
+		},
+		"JwksKey": {
+			"kid": "string",
+			"x": "string"
+		}
+	},
+	"exports": {
+		"values": [
+			{
+				"ts": "AuthvonClient",
+				"rust": "AuthvonClient"
+			},
+			{
+				"ts": "verifyDomainToken",
+				"rust": "verify_domain_token",
+				"note": "Both take the key material as a string (raw base64url key, PEM SPKI or JWKS document, every key tried) and an optional now"
+			},
+			{
+				"ts": "reportDomainUsage",
+				"rust": "report_domain_usage"
+			},
+			{
+				"ts": "createDomainSession",
+				"rust": null,
+				"kind": "idiom",
+				"reason": "needs browser storage and fetch; the Rust SDK is not a browser SDK (verify_domain_token stays shared)"
+			},
+			{
+				"ts": "AuthvonError",
+				"rust": "AuthvonError",
+				"kind": "idiom",
+				"reason": "one enum instead of a class hierarchy"
+			},
+			{
+				"ts": "AuthvonNetworkError",
+				"rust": "error::AuthvonError::Network",
+				"kind": "idiom",
+				"reason": "subclass vs enum variant"
+			},
+			{
+				"ts": "AuthvonAPIError",
+				"rust": "error::AuthvonError::Api",
+				"kind": "idiom",
+				"reason": "subclass vs enum variant"
+			},
+			{
+				"ts": "AuthvonLicenseError",
+				"rust": "error::AuthvonError::License",
+				"kind": "idiom",
+				"reason": "subclass vs enum variant"
+			},
+			{
+				"ts": "AuthvonStorageError",
+				"rust": "error::AuthvonError::Storage",
+				"kind": "idiom",
+				"reason": "subclass vs enum variant"
+			},
+			{
+				"ts": "AuthvonDownloadError",
+				"rust": "error::AuthvonError::Download",
+				"kind": "idiom",
+				"reason": "subclass vs enum variant"
+			}
+		],
+		"types": [
+			{
+				"ts": "DeviceProbe",
+				"rust": "HostProbe"
+			},
+			{
+				"ts": "HostFacts",
+				"rust": "HostFacts"
+			},
+			{
+				"ts": "DomainVerifyResult",
+				"rust": "DomainVerifyResult"
+			},
+			{
+				"ts": "DomainVerifyOptions",
+				"rust": "DomainVerifyOptions"
+			},
+			{
+				"ts": "DomainSession",
+				"rust": null,
+				"kind": "idiom",
+				"reason": "the result of createDomainSession, which has no Rust counterpart (needs browser storage and fetch)"
+			},
+			{
+				"ts": "DomainSessionOptions",
+				"rust": null,
+				"kind": "idiom",
+				"reason": "the options of createDomainSession, which has no Rust counterpart (needs browser storage and fetch)"
+			},
+			{
+				"ts": "LicenseStatus",
+				"rust": null,
+				"kind": "idiom",
+				"reason": "TS string union; Rust uses String"
+			},
+			{
+				"ts": "LicenseSummary",
+				"rust": "LicenseSummary"
+			},
+			{
+				"ts": "Activation",
+				"rust": "Activation"
+			},
+			{
+				"ts": "ValidationResult",
+				"rust": "ValidationResult"
+			},
+			{
+				"ts": "ValidateOptions",
+				"rust": "ValidateOptions"
+			},
+			{
+				"ts": "ActivateInput",
+				"rust": "ActivateInput"
+			},
+			{
+				"ts": "ClientConfig",
+				"rust": "ClientConfig"
+			},
+			{
+				"ts": "StorageAdapter",
+				"rust": "StorageAdapter"
+			},
+			{
+				"ts": "JwksKey",
+				"rust": "JwksKey"
+			},
+			{
+				"ts": "AcquireSeatOptions",
+				"rust": "AcquireSeatOptions"
+			},
+			{
+				"ts": "LeaseResult",
+				"rust": "LeaseResult"
+			},
+			{
+				"ts": "UsageReport",
+				"rust": null,
+				"kind": "idiom",
+				"reason": "TS alias of Record<string, number>; Rust takes HashMap<String, f64>"
+			},
+			{
+				"ts": "MeterStatus",
+				"rust": null,
+				"kind": "idiom",
+				"reason": "TS string union; Rust MeterState.status is a String"
+			},
+			{
+				"ts": "MeterState",
+				"rust": "MeterState"
+			},
+			{
+				"ts": "UsageReportResult",
+				"rust": "UsageReportResult"
+			},
+			{
+				"ts": "Artifact",
+				"rust": "Artifact"
+			},
+			{
+				"ts": "LatestArtifactResult",
+				"rust": "LatestArtifactResult"
+			},
+			{
+				"ts": "DownloadUrlResult",
+				"rust": "DownloadUrlResult"
+			},
+			{
+				"ts": "CheckUpdateOptions",
+				"rust": "CheckUpdateOptions"
+			},
+			{
+				"ts": "DownloadOptions",
+				"rust": "DownloadOptions"
+			},
+			{
+				"ts": "DownloadProgress",
+				"rust": "DownloadProgress"
+			},
+			{
+				"ts": "DownloadResult",
+				"rust": "DownloadResult"
+			},
+			{
+				"ts": "TransferOptions",
+				"rust": "TransferOptions"
+			},
+			{
+				"ts": "TransferResult",
+				"rust": "TransferResult"
+			}
+		],
+		"rustOnly": [
+			{
+				"ts": null,
+				"rust": "ValidationCode",
+				"kind": "idiom",
+				"reason": "the typed form of ValidationResult.code; TS uses a string"
+			},
+			{
+				"ts": null,
+				"rust": "Product",
+				"kind": "idiom",
+				"reason": "ValidationResult.product is an inline { id, name } object type in TS; Rust needs a named struct"
+			},
+			{
+				"ts": null,
+				"rust": "Storage",
+				"kind": "idiom",
+				"reason": "names the TS ClientConfig.storage union (see idiom ClientConfig.storage)"
+			}
+		],
+		"rustModules": [],
+		"rustModulesNote": "Every module is private: the crate root re-exports exactly the items above. Root items marked #[doc(hidden)] are listed under rustHidden and are not public surface.",
+		"rustHidden": [
+			{
+				"rust": "create_auto_storage",
+				"reason": "tests/t7_1a_storage.rs checks the auto choice against $HOME; users pick Storage::Auto"
+			},
+			{
+				"rust": "FileAdapter",
+				"reason": "tests/t7_1a_storage.rs checks the file layout under a temporary root; users pick Storage::File"
+			},
+			{
+				"rust": "MemoryAdapter",
+				"reason": "integration tests seed a cache and hand it to a client; users pick Storage::Memory or Storage::Custom"
+			}
+		]
+	},
+	"errorCodes": [
+		{
+			"code": "ACTIVATION_LIMIT_REACHED",
+			"ts": true,
+			"rust": "core"
+		},
+		{
+			"code": "DEVICE_BOUND_TO_OTHER_USER",
+			"ts": true,
+			"rust": "core"
+		},
+		{
+			"code": "DEVICE_LIMIT_PER_USER_REACHED",
+			"ts": true,
+			"rust": "core"
+		},
+		{
+			"code": "FINGERPRINT_MISMATCH",
+			"ts": true,
+			"rust": true
+		},
+		{
+			"code": "LICENSE_EXPIRED",
+			"ts": true,
+			"rust": "core"
+		},
+		{
+			"code": "LICENSE_NOT_FOUND",
+			"ts": true,
+			"rust": "core"
+		},
+		{
+			"code": "LICENSE_REVOKED",
+			"ts": true,
+			"rust": "core"
+		},
+		{
+			"code": "LICENSE_SUSPENDED",
+			"ts": true,
+			"rust": "core"
+		},
+		{
+			"code": "STALE_REVOCATION_LIST",
+			"ts": true,
+			"rust": "core"
+		},
+		{
+			"code": "USER_LIMIT_REACHED",
+			"ts": true,
+			"rust": "core"
+		},
+		{
+			"code": "USER_REF_REQUIRED",
+			"ts": true,
+			"rust": "core"
+		},
+		{
+			"code": "USER_SCOPE_MISMATCH",
+			"ts": true,
+			"rust": "core"
+		},
+		{
+			"code": "DEVICE_FINGERPRINT_REQUIRED",
+			"ts": true,
+			"rust": true
+		},
+		{
+			"code": "HTTP_ERROR",
+			"ts": true,
+			"rust": true
+		},
+		{
+			"code": "INSECURE_ENDPOINT",
+			"ts": true,
+			"rust": true
+		},
+		{
+			"code": "INVALID_SIGNATURE",
+			"ts": true,
+			"rust": true
+		},
+		{
+			"code": "NO_ACTIVATION",
+			"ts": true,
+			"rust": true
+		},
+		{
+			"code": "NO_OFFLINE_TOKEN",
+			"ts": true,
+			"rust": true
+		},
+		{
+			"code": "NO_PUBLIC_KEY",
+			"ts": true,
+			"rust": true
+		},
+		{
+			"code": "OFFLINE_VALID",
+			"ts": true,
+			"rust": "validation-code:OfflineValid",
+			"kind": "idiom",
+			"reason": "Rust returns it as ValidationCode::OfflineValid, whose wire string is OFFLINE_VALID"
+		},
+		{
+			"code": "SHA256_MISMATCH",
+			"ts": true,
+			"rust": true
+		},
+		{
+			"code": "UNKNOWN_ERROR",
+			"ts": true,
+			"rust": true
+		},
+		{
+			"code": "DOMAIN_NOT_ALLOWED",
+			"ts": "core",
+			"rust": "core"
+		},
+		{
+			"code": "CLOCK_ROLLED_BACK",
+			"ts": "core",
+			"rust": "core"
+		},
+		{
+			"code": "FIRST_CONNECTION_REQUIRED",
+			"ts": "core",
+			"rust": "core"
+		},
+		{
+			"code": "INVALID_TOKEN",
+			"ts": "core",
+			"rust": "core"
+		},
+		{
+			"code": "ISSUER_MISMATCH",
+			"ts": "core",
+			"rust": "core"
+		},
+		{
+			"code": "REVOCATION_LIST_STALE",
+			"ts": "core",
+			"rust": "core"
+		},
+		{
+			"code": "TOKEN_EXPIRED",
+			"ts": "core",
+			"rust": "core"
+		},
+		{
+			"code": "TOKEN_NOT_YET_VALID",
+			"ts": "core",
+			"rust": "core"
+		},
+		{
+			"code": "WRONG_TOKEN_SCOPE",
+			"ts": "core",
+			"rust": "core"
+		},
+		{
+			"code": "NETWORK_ERROR",
+			"ts": true,
+			"rust": "variant:Network",
+			"kind": "idiom",
+			"reason": "Rust expresses the code as the AuthvonError::Network variant"
+		},
+		{
+			"code": "STORAGE_ERROR",
+			"ts": true,
+			"rust": "variant:Storage",
+			"kind": "idiom",
+			"reason": "Rust expresses the code as the AuthvonError::Storage variant"
+		},
+		{
+			"code": "NONCE_MISSING",
+			"ts": true,
+			"rust": "variant:NonceMissing",
+			"kind": "idiom",
+			"reason": "Rust expresses the code as the AuthvonError::NonceMissing variant"
+		},
+		{
+			"code": "REVOCATION_LIST_INVALID",
+			"ts": true,
+			"rust": "variant:RevocationSignature",
+			"kind": "idiom",
+			"reason": "Rust expresses a revocation list that fails verification as AuthvonError::RevocationSignature"
+		},
+		{
+			"code": "INVALID_KEY_MATERIAL",
+			"ts": true,
+			"rust": "variant:Jwks|KeyLength",
+			"kind": "idiom",
+			"reason": "Rust expresses unusable key material as AuthvonError::Jwks or ::KeyLength; the wasm boundary maps exactly these two variants to this code for TS (authvon-wasm error_code)"
+		},
+		{
+			"code": "UNEXPECTED_RESPONSE",
+			"ts": true,
+			"rust": true
+		},
+		{
+			"code": "DEVICE_PROBE_FAILED",
+			"ts": true,
+			"rust": true
+		},
+		{
+			"code": "INVALID_DOWNLOAD_URL",
+			"ts": true,
+			"rust": true
+		},
+		{
+			"code": "IO_ERROR",
+			"ts": true,
+			"rust": true
+		},
+		{
+			"code": "RESUME_READ_FAILED",
+			"ts": true,
+			"rust": true
+		}
+	],
+	"errorCodesNote": "Codes are the string literals in each SDK's own source (TypeScript: sdk-ts/src without wasm/; Rust: authvon/src plus authvon-core/src without wire.rs, test modules excluded). ts/rust true = found in that SDK's own source; \"core\" = emitted by the shared authvon-core (compiled to wasm for TypeScript, so not scannable there); \"variant:X\" (or \"variant:X|Y\") = Rust AuthvonError::X; \"validation-code:X\" = Rust ValidationCode::X; null = not emitted. Server validation codes (wire.rs ValidationCode) are passed through and not listed. HTTP verbs, signals and env names are ignored.",
+	"errorCodesIgnored": [
+		"DELETE",
+		"POST",
+		"GET",
+		"PUT",
+		"ENOENT",
+		"SIGINT",
+		"SIGTERM",
+		"BEGIN",
+		"CARGO_PKG_VERSION",
+		"KUBERNETES_SERVICE_HOST"
+	]
+}

@@ -1,0 +1,121 @@
+[workspace]
+resolver = "2"
+members = ["authvon-core", "authvon", "authvon-wasm"]
+
+[workspace.package]
+# Pre-1.0: a minor bump may break the API. CHANGELOG.md says what changed in each release.
+# The TypeScript SDK pins the core version it was built against, and a test fails if the
+# two drift apart.
+version = "0.7.0"
+edition = "2021"
+license = "Apache-2.0"
+homepage = "https://trexolab.com/products/authvon"
+repository = "https://github.com/trexolab-solution/authvon-rust-sdk"
+
+# Shared dependency versions — every member crate pulls these via
+# `{ workspace = true }` so the whole workspace stays on one resolved
+# version of each crate.
+[workspace.dependencies]
+# The one place `authvon-core`'s version requirement is written. Members depend on it with
+# `{ workspace = true }`, so publishing does not need the string repeated per crate (crates.io
+# rejects a path dependency that carries no version).
+#
+# Cargo has no way to inherit `[workspace.package] version` into a dependency requirement, so
+# this string is necessarily a second copy of it. A test in `authvon-core/tests/` pins the two
+# together, so a duplicate that cannot silently diverge.
+authvon-core = { path = "authvon-core", version = "0.7.0" }
+
+# authvon-core (network-agnostic verification core)
+ed25519-compact = "2.3.1"
+serde = { version = "1.0.228", features = ["derive"] }
+# `arbitrary_precision` (needed for canonical-JSON byte compatibility): without it, parsing a JSON number round-trips it through an
+# f64/i64 and `canonical_json` re-serializes via `ryu`/`itoa`, which emits
+# exponent notation for small/large magnitudes (`1e-6`, `1e21`) that
+# diverges from the engine's JS `JSON.stringify` (`"0.000001"`, `"1e+21"`) —
+# any attested response `data` that echoes client-supplied jsonb
+# (`deviceMetadata`, license `metadata`) containing such a float would fail
+# `rdg` verification permanently, with no offline fallback. With
+# `arbitrary_precision`, a `Value::Number` parsed from JSON text retains its
+# EXACT original textual bytes (no f64 round-trip) and re-serializes
+# verbatim — since the bytes `authvon-core` parses are always the engine's
+# own `JSON.stringify` output (received over the wire), `canonical_json`
+# reproduces byte-identical numbers for any magnitude. See
+# `authvon-core/src/canonical_json.rs`'s module docs and
+# `authvon-core/tests/t6_1c_canonical_json_vectors.rs` for the
+# cross-language golden-vector proof.
+serde_json = { version = "1.0.150", features = ["arbitrary_precision"] }
+base64 = "0.22.1"
+sha2 = "0.11.0"
+thiserror = "2.0.18"
+# `getrandom` 0.4's wasm feature is named `wasm_js` (renamed from the old
+# `js` feature in the 0.2 series) — wired per-target in authvon-core's
+# Cargo.toml so native builds stay plain and wasm32 builds opt into it.
+getrandom = "0.4.3"
+# WHATWG URL parsing, used only by host_match::normalize_host to reproduce
+# `new URL(x).hostname` (scheme/port/path stripping + IDN→punycode) exactly.
+# Pure Rust (idna/percent-encoding), no I/O, no async runtime — safe on
+# native and wasm32 (it's already transitively vetted: `reqwest` in the
+# `authvon` SDK crate depends on it too).
+url = "2.5.8"
+# Constant-time equality, used only by nonce::verify_echoed_nonce so comparing a sent vs. echoed nonce doesn't leak timing information
+# about how many leading bytes matched. Tiny, `no_std`-friendly, pure Rust —
+# safe on native and wasm32.
+subtle = { version = "2.6.1", default-features = false }
+
+# authvon (Rust SDK — transport/storage wrapper over authvon-core)
+# NOTE: reqwest 0.13 renamed the old `rustls-tls` feature to `rustls`.
+# `query` is needed by `HttpTransport` to serialize `RequestSpec::query`
+# (e.g. `check_for_update`'s `platform`/`arch`/`channel` params) onto the URL.
+# `stream` is needed by `download.rs` for
+# `reqwest::Response::bytes_stream()` — signed artifact-download URLs are
+# streamed to disk rather than buffered whole-body in memory. This feature
+# itself declares `futures-util` as an optional dependency of `reqwest`, but
+# a direct workspace dependency on `futures-util` (below) is still required
+# so `download.rs` can `use futures_util::StreamExt` directly.
+reqwest = { version = "0.13.4", default-features = false, features = ["json", "rustls", "query", "stream"] }
+# `fs` (async file storage adapter) + `time` (retry backoff via
+# `tokio::time::sleep`) added on top of the minimal `rt`/`macros` for
+# the transport and storage plumbing. `sync` adds
+# `tokio::sync::Mutex` — needed only where a lock must span an `.await`
+# (the usage queue's flush-coalescing guard); every other lock in this
+# crate is a plain `std::sync::Mutex` held synchronously. `signal`
+# backs `AuthvonClient::register_exit_cleanup`'s best-effort SIGINT/SIGTERM
+# drain hook. `io-util` provides the `AsyncReadExt`/`AsyncWriteExt`
+# extension traits `download.rs` uses for chunked (non-buffering) file I/O
+# while streaming an artifact download and seeding the resume hasher from
+# bytes already on disk.
+tokio = { version = "1.52.3", features = ["rt", "macros", "fs", "time", "sync", "signal", "io-util"] }
+# `StreamExt` for `reqwest::Response::bytes_stream()` (`download.rs`) — pulled in transitively by reqwest's `stream` feature, but
+# Rust requires a direct dependency declaration to import its trait.
+futures-util = { version = "0.3.31", default-features = false, features = ["std"] }
+# Lets `StorageAdapter` be an `async fn`-bearing trait object
+# (`Box<dyn StorageAdapter>`) — storage I/O mirrors the TS SDK's
+# `Promise`-returning `StorageAdapter` interface.
+async-trait = "0.1.89"
+# AES-256-GCM at-rest cache encryption, mirroring `sdk-ts/storage/encrypted.ts`
+# (`crypto.subtle` AES-GCM there; `aes-gcm` here). Default features (`aes`,
+# `alloc`, `getrandom`) are exactly what's needed: `Aes256Gcm` + `OsRng` for
+# nonce generation.
+aes-gcm = "0.11.0"
+# Cross-platform home-directory resolution for `FileAdapter`'s default
+# `~/.authvon` root — mirrors `os.homedir()` in `sdk-ts/storage/file-adapter.ts`.
+dirs = "6.0.0"
+# Per-event idempotency keys for the batched usage queue — mirrors
+# `sdk-ts/policy/usage-queue.ts`'s `crypto.randomUUID()` as closely as a
+# native crate allows (the engine places no format constraint on the key
+# beyond a length cap, so any unique string would do, but a real UUID v4
+# keeps parity with the TS SDK's on-the-wire values).
+uuid = { version = "1.11.0", features = ["v4"] }
+
+# authvon-wasm (thin wasm-bindgen wrapper crate; not published)
+# `authvon-core` itself stays pure (no wasm-bindgen dependency); this crate
+# is the only place in the workspace that binds it to JS.
+wasm-bindgen = "0.2.104"
+# Converts core structs (DomainVerifyResult-shaped DTOs, ActivationTokenPayload)
+# directly into `JsValue` via serde, without a manual field-by-field `Reflect`
+# dance for every export.
+serde-wasm-bindgen = "0.6.5"
+# Routes Rust panics (e.g. an internal invariant violation) to
+# `console.error` instead of the opaque "unreachable executed" WASM trap —
+# optional, wired via `#[wasm_bindgen(start)]`.
+console_error_panic_hook = "0.1.7"

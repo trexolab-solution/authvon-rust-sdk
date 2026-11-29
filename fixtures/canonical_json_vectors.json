@@ -1,0 +1,77 @@
+[
+  {
+    "name": "float_sub_1e-5",
+    "input": {
+      "value": 0.000001,
+      "negative": -0.000001,
+      "nested": {
+        "tiny": 0.000001
+      }
+    },
+    "expected_canonical": "{\"negative\":-0.000001,\"nested\":{\"tiny\":0.000001},\"value\":0.000001}",
+    "expected_rdg": "Wod-se_2Kh8u5JHRXOyyxNt6k60kfiFzgHog16bnUXQ"
+  },
+  {
+    "name": "large_magnitude_1e21",
+    "input": {
+      "value": 1e+21,
+      "scaled": 1.5e+21,
+      "list": [
+        1e+21,
+        2e+21
+      ]
+    },
+    "expected_canonical": "{\"list\":[1e+21,2e+21],\"scaled\":1.5e+21,\"value\":1e+21}",
+    "expected_rdg": "hSorM0TCnbYmdSYLOGvjWhGx47Sr5-gdBTzFmqELAT0"
+  },
+  {
+    "name": "nested_object_meta_like",
+    "input": {
+      "valid": false,
+      "code": "SCOPE_MISMATCH",
+      "meta": {
+        "licenseScope": {
+          "type": "perpetual",
+          "features": [
+            "core",
+            "reporting"
+          ]
+        },
+        "requestedScope": {
+          "type": "domain",
+          "host": "app.example.com"
+        }
+      },
+      "licenseId": "f1111111-1111-4111-8111-111111111111"
+    },
+    "expected_canonical": "{\"code\":\"SCOPE_MISMATCH\",\"licenseId\":\"f1111111-1111-4111-8111-111111111111\",\"meta\":{\"licenseScope\":{\"features\":[\"core\",\"reporting\"],\"type\":\"perpetual\"},\"requestedScope\":{\"host\":\"app.example.com\",\"type\":\"domain\"}},\"valid\":false}",
+    "expected_rdg": "0-aV4VIXgAqhWUPew5kNqjzIawFISzsHZ03xD8cksE8"
+  },
+  {
+    "name": "non_ascii_non_bmp_key_and_value",
+    "input": {
+      "": "pua-value",
+      "alpha": "ascii-value",
+      "🚀": "rocket emoji value 🚀",
+      "日本語": "CJK key value 日本語"
+    },
+    "expected_canonical": "{\"alpha\":\"ascii-value\",\"日本語\":\"CJK key value 日本語\",\"🚀\":\"rocket emoji value 🚀\",\"\":\"pua-value\"}",
+    "expected_rdg": "26syMP6Rfv4ftywB51oUePUmVxtWK8Qivj_JYmdvOrg"
+  },
+  {
+    "name": "negative_and_zero",
+    "input": {
+      "negative": -42,
+      "zero": 0,
+      "negativeFloat": -3.14,
+      "negativeSubOne": -0.5,
+      "list": [
+        -1,
+        0,
+        1
+      ]
+    },
+    "expected_canonical": "{\"list\":[-1,0,1],\"negative\":-42,\"negativeFloat\":-3.14,\"negativeSubOne\":-0.5,\"zero\":0}",
+    "expected_rdg": "nOEhritNwbbTeJgBMLSD_OvzWmT-OaLM18wx9gxJnPE"
+  }
+]

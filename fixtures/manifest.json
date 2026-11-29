@@ -1,0 +1,118 @@
+{
+  "description": "Golden-vector fixtures for authvon-core Rust verification tests.",
+  "key_algorithm": "Ed25519",
+  "jwks_kid": "authvon-license-signer-1",
+  "signer_source": {
+    "tokens": "real import of the Authvon server's token signer (signActivationToken / signDomainToken / signFloatingLeaseToken / signResponseAttestation)",
+    "attestation_rdg": "computed via the shared canonical-JSON module canonicalStringify — the SAME function the server's response-attestation module uses, so this fixture's expected_rdg is authoritative for the Rust core's own canonical-JSON implementation to match byte-for-byte.",
+    "revocation_list": "replicated byte-for-byte from the Authvon server's revocation-list service (NOT imported — that module pulls in the live Drizzle db client and queries Postgres, which this generator must not depend on)"
+  },
+  "reproducibility": "All payload timestamps (iat/nbf/exp/created_at/issuedAt) are pinned constants, never Date.now() — payload content is stable across runs. The Ed25519 keypair is freshly generated on every run, so signature bytes differ run-to-run, but jwks.json / public_key.b64url.txt always match whichever key signed the committed tokens in this run.",
+  "timestamps": {
+    "created_at": "2025-01-01T00:00:00.000Z",
+    "iat": "2026-01-01T00:00:00.000Z",
+    "nbf": "2026-01-01T00:00:00.000Z",
+    "exp": "2099-12-31T23:59:59.000Z"
+  },
+  "fixtures": [
+    {
+      "name": "activation_token",
+      "type": "compact-jws-3part",
+      "scope": "activation_offline",
+      "files": {
+        "token": "activation_token.jwt",
+        "payload": "activation_token.payload.json"
+      },
+      "expected_valid": true,
+      "notes": "header {alg:EdDSA,typ:JWT}; sig over header.payload ASCII bytes; sub/jti/aud/exp/iat/nbf/cid/wmk/pid/fpr/immut/cur/pol per ActivationTokenPayload. wmk = customer_external_id (cust_activation_0001), positioned immediately after cid."
+    },
+    {
+      "name": "domain_token",
+      "type": "compact-jws-3part",
+      "scope": "activation_domain",
+      "files": {
+        "token": "domain_token.jwt",
+        "payload": "domain_token.payload.json"
+      },
+      "expected_valid": true,
+      "notes": "bind.hosts includes an exact host (app.example.com) and a *.-wildcard (*.example.org); allow_localhost:true; enforcement:degraded. wmk = customer_external_id (cust_domain_0001), positioned immediately after aud, before jti."
+    },
+    {
+      "name": "floating_lease_token",
+      "type": "compact-jws-3part",
+      "scope": "floating_offline",
+      "files": {
+        "token": "floating_lease_token.jwt",
+        "payload": "floating_lease_token.payload.json"
+      },
+      "expected_valid": true,
+      "notes": "no nbf claim (matches FloatingLeaseTokenPayload interface, which omits it). wmk = customer_external_id (cust_floating_0001), positioned immediately after cid, before pid."
+    },
+    {
+      "name": "attestation",
+      "type": "compact-jws-3part",
+      "scope": "response_attestation",
+      "files": {
+        "token": "attestation.jwt",
+        "payload": "attestation.payload.json",
+        "data": "attestation_data.json"
+      },
+      "nonce": "YXR0ZXN0YXRpb24tZml4dHVyZS1ub25jZS0wMDAwMQ",
+      "expected_rdg": "OWMLMncfnvS4ewCg1NdsFtJ4E98V-bkIRzRZrm8mVqA",
+      "expected_valid": true,
+      "notes": "header {alg:EdDSA,typ:JWT}; payload key order {iss,sub,nonce,iat,exp,rdg,scope} per ResponseAttestationPayload. rdg = base64url(SHA-256(canonicalStringify(JSON-round-tripped attestation_data.json))) — computed with the SHARED canonicalStringify (the shared canonical-JSON module), the SAME function the server's response-attestation module uses, so expected_rdg here is authoritative for the Rust core's own canonical-JSON implementation to match byte-for-byte. iat/exp reuse this generator's pinned 2026-01-01/2099-12-31 constants (NOT the real engine route's iat+120s window) since this fixture calls signResponseAttestation() directly rather than going through POST /attestations — see the module comment at 'Response-attestation fixture' above."
+    },
+    {
+      "name": "canonical_json_vectors",
+      "type": "golden-vector-array",
+      "files": {
+        "vectors": "canonical_json_vectors.json"
+      },
+      "expected_valid": true,
+      "notes": "array of {name, input, expected_canonical, expected_rdg}, covering the number/nesting/non-ASCII shapes not exercised by the attestation fixture alone -- a sub-1e-5 float, a >=1e21 magnitude float, a nested-object (ValidationResult.meta-like) shape, a non-ASCII/non-BMP key+value (including a UTF-16-sort-order edge case between a Private-Use-Area BMP char and a surrogate-pair emoji), and negative numbers + zero. expected_canonical/expected_rdg are computed via the shared canonical-JSON module canonicalStringify -- the authoritative cross-language oracle authvon-core/tests/t6_1c_canonical_json_vectors.rs asserts against byte-for-byte. This is the regression guard for the arbitrary_precision fix (see the workspace Cargo.toml's serde_json comment) -- if any vector fails, the Rust canonicalizer (not the vector) is wrong."
+    },
+    {
+      "name": "offline_freshness_vectors",
+      "type": "vectors",
+      "files": {
+        "vectors": "offline_freshness_vectors.json"
+      },
+      "expected_valid": true,
+      "notes": "rule table shared by the Rust core and the TS wasm tests"
+    },
+    {
+      "name": "clock_rollback_vectors",
+      "type": "vectors",
+      "files": {
+        "vectors": "clock_rollback_vectors.json"
+      },
+      "expected_valid": true,
+      "notes": "clock rollback rule table shared by the Rust core and the TS wasm tests"
+    },
+    {
+      "name": "revocation_list",
+      "type": "signed-json",
+      "files": {
+        "list": "revocation_list.json"
+      },
+      "expected_valid": true,
+      "notes": "3 entries sorted by id asc, one with reason:null; signature is Ed25519 over JSON.stringify({published_at, revoked}) (plain, NOT canonical-sorted) with entries in {id, revoked_at, reason} key order."
+    },
+    {
+      "name": "jwks",
+      "type": "jwks",
+      "files": {
+        "jwks": "jwks.json"
+      },
+      "notes": "OKP/Ed25519/EdDSA, kid authvon-license-signer-1, raw unpadded base64url x."
+    },
+    {
+      "name": "public_key",
+      "type": "raw-x-b64url",
+      "files": {
+        "key": "public_key.b64url.txt"
+      },
+      "notes": "Same x value as jwks.json, written standalone for convenience."
+    }
+  ]
+}

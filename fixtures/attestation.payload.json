@@ -1,0 +1,9 @@
+{
+  "iss": "http://localhost:1360",
+  "sub": "f1111111-1111-4111-8111-111111111111",
+  "nonce": "YXR0ZXN0YXRpb24tZml4dHVyZS1ub25jZS0wMDAwMQ",
+  "iat": 1767225600,
+  "exp": 4102444799,
+  "rdg": "OWMLMncfnvS4ewCg1NdsFtJ4E98V-bkIRzRZrm8mVqA",
+  "scope": "response_attestation"
+}
