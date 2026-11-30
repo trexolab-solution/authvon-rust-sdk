@@ -72,6 +72,29 @@ TypeScript `HostFacts`. A probe that panics fails the call with
 | `get_clock_skew_ms()` | `i64` — measured difference against the server's clock |
 | `activation_token()` | `Option<String>` — the signed offline activation token this device holds, exactly as cached (the one `verify_activation_token` takes), for an application that verifies it itself; read-only, no network, no new token. `None` when not activated or no token has been issued yet (it comes with a successful `validate()`, not `activate()`) |
 
+`offline_token`, `offline_token_expires_at` and `offline_token_retry_at`. When the policy
+allows offline use, a successful `validate()` carries `offline_token` (a signed token for
+this activation) and `offline_token_expires_at`, and the client caches the token. The server
+limits how often it signs one for an activation: the policy's **Offline passes per
+device**, written `count/window` (default `1/24h`, a window of up to 30 days; renewing the
+licence starts a fresh window). When that limit is already used up, the answer is still
+`valid: true` but has **no** `offline_token`, and `offline_token_retry_at` (an ISO time)
+says when a new one can be issued. Nothing is wrong: the client keeps the token it already
+holds, and asking sooner returns the same answer. No token and no `offline_token_retry_at`
+means none was due: the policy does not allow offline use, the licence ends within the
+minute, or the server could not sign one (the next `validate()` tries again).
+
+**Is this machine activated?** A device the server does not know answers `valid: false`, not
+an error. The codes that mean "not activated, or not as the licence expects" are:
+`NO_DEVICE` (nobody activated the licence), `FINGERPRINT_MISMATCH` (activated, but for
+another machine, or this machine's fingerprint changed), `DEVICE_BINDING_MISMATCH` (the
+policy's Hard binding and too few hardware parts match), `USER_REF_REQUIRED` and
+`USER_MISMATCH` (a user-bound licence) and `NO_ACTIVE_LEASE` (a floating licence with no
+live seat). For the first two, call `activate()` on this machine (the licence needs a free
+seat, so a licence for two machines activates each of them); for the floating one, acquire a
+seat. Offline there is no server to ask: with nothing cached the check fails with
+`NO_OFFLINE_TOKEN`, and with a token cached for another device with `FINGERPRINT_MISMATCH`.
+
 An offline answer has `code: ValidationCode::OfflineValid` (`"OFFLINE_VALID"`, as in
 TypeScript). A successful online validate refreshes a missing or old revocation
 list in the background.

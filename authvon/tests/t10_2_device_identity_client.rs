@@ -900,3 +900,138 @@ async fn a_non_json_502_is_retried_and_validate_falls_back_offline() {
     // One attempt plus three retries on the licence lookup.
     assert_eq!(stub.requests_to("/v1/licenses/me").len(), 4);
 }
+
+// ── activate keeps the offline token of the activation it re-confirms ─────────────────────────
+//
+// The server never sends a token with `activate`; the offline activation token arrives with a
+// valid `validate()`, and the server limits how often it mints one per activation (1/24h by
+// default). `activate()` used to rewrite the cached entry with no token, so activating again on a
+// known device threw the token away and the next `validate()` could not bring it back for a day.
+
+/// `/me` answers; every `/activate` answers with the next id in `ids` (the last one repeats),
+/// optionally carrying a top-level `activationToken` next to the attested data.
+fn activation_handler(key: Arc<KeyPair>, ids: Vec<&'static str>, server_token: Option<&'static str>) -> Handler {
+    let calls = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    Arc::new(move |req: &Request| {
+        if req.path.ends_with("/v1/licenses/me") {
+            return http(200, &json!({ "success": true, "data": {
+                "id": LICENSE_ID, "licenseKey": "lic_test_key", "productId": "prod-1", "policyId": "p",
+                "customerExternalId": "c", "status": "active", "fingerprint": "lf" } }).to_string());
+        }
+        if req.path.ends_with("/activate") {
+            let n = calls.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            let id = ids[n.min(ids.len() - 1)];
+            let nonce = req.json()["nonce"].as_str().unwrap_or_default().to_string();
+            let data = json!({ "id": id, "licenseId": LICENSE_ID, "deviceFingerprint": req.json()["deviceFingerprint"], "status": "active", "activatedAt": "2026-01-01T00:00:00Z" });
+            let mut envelope: Value = serde_json::from_str(&attested(&key, data, &nonce)).unwrap();
+            if let Some(token) = server_token {
+                envelope["activationToken"] = json!(token);
+            }
+            return http(200, &envelope.to_string());
+        }
+        not_found()
+    })
+}
+
+async fn seed_activation(storage: &SharedStorage, id: &str, token: Option<&str>) {
+    let mut entry = json!({ "id": id, "deviceFingerprint": "fp-1" });
+    if let Some(token) = token {
+        entry["token"] = json!(token);
+    }
+    storage.set("activation", &entry.to_string()).await.unwrap();
+}
+
+#[tokio::test]
+async fn activating_the_same_activation_again_keeps_the_cached_token() {
+    let key = test_key();
+    let stub = spawn_stub(activation_handler(Arc::clone(&key), vec!["act-1"], None)).await;
+    let storage = SharedStorage::default();
+    seed_activation(&storage, "act-1", Some("signed.offline.token")).await;
+    let client = client_with_probe(&stub, &storage, &trusted_jwks(&key), laptop());
+
+    client.activate(ActivateInput::default()).await.expect("activate");
+
+    assert_eq!(client.activation_token().await.as_deref(), Some("signed.offline.token"));
+}
+
+#[tokio::test]
+async fn activating_a_different_activation_does_not_keep_the_old_token() {
+    let key = test_key();
+    let stub = spawn_stub(activation_handler(Arc::clone(&key), vec!["act-2"], None)).await;
+    let storage = SharedStorage::default();
+    seed_activation(&storage, "act-1", Some("token.of.the.old.activation")).await;
+    let client = client_with_probe(&stub, &storage, &trusted_jwks(&key), laptop());
+
+    client.activate(ActivateInput::default()).await.expect("activate");
+
+    assert_eq!(client.activation_token().await, None, "the old token belongs to another activation");
+}
+
+#[tokio::test]
+async fn a_token_the_server_sends_with_activate_replaces_the_cached_one() {
+    let key = test_key();
+    let stub = spawn_stub(activation_handler(Arc::clone(&key), vec!["act-1"], Some("fresh.server.token"))).await;
+    let storage = SharedStorage::default();
+    seed_activation(&storage, "act-1", Some("signed.offline.token")).await;
+    let client = client_with_probe(&stub, &storage, &trusted_jwks(&key), laptop());
+
+    client.activate(ActivateInput::default()).await.expect("activate");
+
+    assert_eq!(client.activation_token().await.as_deref(), Some("fresh.server.token"));
+}
+
+#[tokio::test]
+async fn a_first_activation_has_no_token_yet() {
+    let key = test_key();
+    let stub = spawn_stub(activation_handler(Arc::clone(&key), vec!["act-1"], None)).await;
+    let client = client_with_probe(&stub, &SharedStorage::default(), &trusted_jwks(&key), laptop());
+    client.activate(ActivateInput::default()).await.expect("activate");
+    assert_eq!(client.activation_token().await, None);
+}
+
+// ── max_retries ───────────────────────────────────────────────────────────────────────────────
+//
+// A device that is offline used to wait about 14 s before `validate()` fell back to its cached
+// token: every request retries three times with a 1 s, 2 s and 4 s pause, and `validate()` makes two
+// requests in a row. `with_max_retries(0)` is one attempt and no retry.
+
+fn always_503() -> Handler {
+    Arc::new(|_req: &Request| http(503, r#"{"success":false,"error":{"code":"DOWN","message":"down"}}"#))
+}
+
+fn retry_client(stub: &Stub, max_retries: u32) -> AuthvonClient {
+    let config = ClientConfig::new(stub.base_url(), "lic_test_key")
+        .with_public_key(JWKS_JSON)
+        .with_encrypt_cache(false)
+        .with_storage(authvon::Storage::Custom(Box::new(SharedStorage::default())))
+        .with_timeout(Duration::from_secs(5))
+        .with_max_retries(max_retries);
+    AuthvonClient::new(config).expect("client")
+}
+
+#[test]
+fn max_retries_defaults_to_three_and_is_limited_to_ten() {
+    let new = || ClientConfig::new("http://127.0.0.1:9599", "lic_test_key");
+    assert_eq!(new().max_retries, 3);
+    assert_eq!(new().with_max_retries(0).max_retries, 0);
+    assert_eq!(new().with_max_retries(7).max_retries, 7);
+    assert_eq!(new().with_max_retries(99).max_retries, 10);
+}
+
+#[tokio::test]
+async fn zero_max_retries_sends_one_request_and_does_not_pause() {
+    let stub = spawn_stub(always_503()).await;
+    let client = retry_client(&stub, 0);
+    let started = std::time::Instant::now();
+    assert!(client.ensure_license_id().await.is_err());
+    assert_eq!(stub.requests_to("/v1/licenses/me").len(), 1);
+    assert!(started.elapsed() < Duration::from_millis(900), "no 1 s pause before giving up");
+}
+
+#[tokio::test]
+async fn one_max_retry_sends_two_requests() {
+    let stub = spawn_stub(always_503()).await;
+    let client = retry_client(&stub, 1);
+    assert!(client.ensure_license_id().await.is_err());
+    assert_eq!(stub.requests_to("/v1/licenses/me").len(), 2);
+}

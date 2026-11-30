@@ -988,11 +988,9 @@ impl AuthvonClient {
         let device_probe: Arc<dyn HostProbe> = config.device_probe.unwrap_or_else(|| Arc::new(SystemProbe));
         let usage_flush_interval_ms = config.usage_flush_interval_ms;
         let usage_flush_batch_size = config.usage_flush_batch_size;
-        let transport = Arc::new(HttpTransport::new(
-            config.base_url,
-            config.license_key,
-            config.timeout,
-        )?);
+        let transport = Arc::new(
+            HttpTransport::new(config.base_url, config.license_key, config.timeout)?.with_max_retries(config.max_retries),
+        );
         // Captured before `config.public_key` is consumed below — a caller
         // that supplied a pinned key/key-set never gets a network fallback
         // on a verification failure, regardless of how many keys parsing
@@ -1174,7 +1172,17 @@ impl AuthvonClient {
         write_clock_high_water(&*self.storage, attested.iat).await;
         let activation = attested.data;
 
-        let token = sniff_sibling_string_field(&response.body, "activationToken");
+        // The server does not send a token with `activate` (it comes with a valid `validate()` and is
+        // limited per activation), so a token cached for THIS activation is kept: activating a known
+        // device again must not throw it away. A token sent here wins; the token of another activation
+        // (a new device) belongs to that one and is dropped.
+        let previous = self.load_cached_activation_lenient().await;
+        let token = sniff_sibling_string_field(&response.body, "activationToken").or_else(|| {
+            previous
+                .filter(|p| p.id == activation.id)
+                .and_then(|p| p.token)
+                .filter(|t| !t.is_empty())
+        });
         let cached = CachedActivation {
             id: activation.id.clone(),
             device_fingerprint: activation.device_fingerprint.clone(),

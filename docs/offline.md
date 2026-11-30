@@ -29,6 +29,41 @@ one is issued per device and licence), nothing written. `None` means there is no
 yet: the device is not activated, or no `validate()` has succeeded since. An expired
 token is returned as it is; the verifier decides.
 
+## Starting offline without the wait
+
+A device with no network used to wait about 14 seconds before `validate()` fell back to
+its cached token. Every request is tried again after a network error, three times, with
+pauses of 1 s, 2 s and 4 s (about 7 s), and `validate()` makes two requests in a row (it
+looks the licence up, then asks about it), so both give up before the cached token is used.
+
+`with_max_retries` is how many times a request is retried. Set it to `0` and the fallback
+is immediate:
+
+```rust,no_run
+use authvon::ClientConfig;
+
+let config = ClientConfig::new("https://licensing.example.com", "AFP5-DGLX-478S-UZU2")
+    .with_public_key(r#"{"keys":[{"kty":"OKP","crv":"Ed25519","x":"..."}]}"#) // pin it: see below
+    .with_max_retries(0); // one attempt, no waiting
+```
+
+| `with_max_retries` | A request that never gets through | `validate()` with no network |
+|---|---|---|
+| `3` (default) | about 7 s of pauses | about 14 s, then the cached token |
+| `0` | one attempt | the cached token at once |
+
+It applies to every request the client makes, not only `validate()`: with `0`, one dropped
+packet on a poor connection fails `activate()` or a usage report at the first attempt
+instead of the fourth. Retry those yourself if you need it.
+
+**Pin the public key when you start offline.** To check the cached token the client needs
+the server's public key. Without `with_public_key` it fetches the key set from the server
+(`/v1/.well-known/jwks.json`) and keeps it **in memory only**, not on disk, and an offline
+check never goes to the network: a process that starts with no network and no pinned key
+cannot verify its cached token, and the check fails with `NO_PUBLIC_KEY` instead of
+answering `OFFLINE_VALID`. Pin the key and the offline start works with no network at
+all; it also means the client trusts that key rather than whatever a server answers with.
+
 ## What `validate()` falls back to
 
 Local verification runs when anything in the network path fails: the request

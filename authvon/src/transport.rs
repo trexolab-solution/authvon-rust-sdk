@@ -149,6 +149,8 @@ pub struct HttpTransport {
     download_client: Client,
     base_url: String,
     license_key: String,
+    /// Retries after the first attempt (see [`MAX_RETRIES`] for the default).
+    max_retries: u32,
 }
 
 impl HttpTransport {
@@ -182,13 +184,20 @@ impl HttpTransport {
             download_client,
             base_url: base_url.trim_end_matches('/').to_string(),
             license_key: license_key.into(),
+            max_retries: MAX_RETRIES,
         })
     }
 
-    /// Executes `spec` with the default retry policy ([`MAX_RETRIES`]
-    /// attempts, exponential backoff on 5xx/network errors).
+    /// Sets the retries [`Self::execute`] allows after the first attempt (default [`MAX_RETRIES`]).
+    pub fn with_max_retries(mut self, max_retries: u32) -> Self {
+        self.max_retries = max_retries;
+        self
+    }
+
+    /// Executes `spec` with this transport's retry policy ([`MAX_RETRIES`] retries unless
+    /// [`Self::with_max_retries`] set another, exponential backoff on 5xx/network errors).
     pub async fn execute(&self, spec: &RequestSpec) -> Result<HttpResponse, AuthvonError> {
-        self.execute_with_retries(spec, MAX_RETRIES).await
+        self.execute_with_retries(spec, self.max_retries).await
     }
 
     /// Same as [`Self::execute`] but with an explicit retry budget — mainly

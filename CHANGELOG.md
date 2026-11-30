@@ -3,6 +3,28 @@
 This crate follows [semantic versioning](https://semver.org); while the version is `0.x`, a minor
 bump may still break an API.
 
+## 0.7.2 — 2026-11-30
+
+`authvon-core` moves to 0.7.2 with the workspace, with no code change.
+
+### authvon
+
+- **Fixed: `activate()` on a known device no longer discards the cached offline token.** The server never
+  sends a token with `activate`; the offline activation token arrives with a successful `validate()`, and the
+  server limits how often it signs one per activation (default 1 per 24 h). `activate()` rewrote the cached
+  entry without a token, so activating again on the same device lost it, and the next `validate()` could not
+  bring it back until the limit allowed a new one. The token cached for the same activation is now kept;
+  a token the server sends with `activate` still replaces it; the token of a different activation (a new
+  device) is dropped.
+- **New: `ClientConfig::with_max_retries(u32)`** (field `max_retries`, default 3, at most 10). How many
+  times a request is retried after a network error or a 5xx answer, with a 1 s, 2 s, 4 s ... pause.
+  `0` is one attempt and no retry. With the default, a device with no network waited about 14 s before
+  `validate()` fell back to its cached token (two requests, each retried three times); `0` makes the
+  fallback immediate. It applies to every request the client makes.
+- Docs: the offline token limit and `offline_token_retry_at`, the codes that mean "this machine is not
+  activated", and starting offline without the wait (including that the public key must be pinned, or an
+  offline check fails with `NO_PUBLIC_KEY`).
+
 ## 0.7.1 — 2026-11-30
 
 Additive; no change to `activate()`, `validate()` or any existing behaviour. `authvon-core` moves to 0.7.1 with

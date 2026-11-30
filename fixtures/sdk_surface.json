@@ -301,6 +301,7 @@
 			"publicKey",
 			"storage",
 			"timeoutMs",
+			"maxRetries",
 			"revocationCheckIntervalSeconds",
 			"encryptCache",
 			"usageFlushIntervalMs",
@@ -419,6 +420,7 @@
 	"defaults": {
 		"ClientConfig": {
 			"timeoutMs": 10000,
+			"maxRetries": 3,
 			"encryptCache": true,
 			"revocationCheckIntervalSeconds": 3600,
 			"usageFlushIntervalMs": 10000,
@@ -651,6 +653,12 @@
 				"rust": "duration",
 				"kind": "idiom",
 				"reason": "milliseconds in TS, std::time::Duration in Rust (see idiom ClientConfig.endpoint / timeoutMs); ClientConfig::new fills the default, so the Rust field is not an Option"
+			},
+			"maxRetries": {
+				"ts": "number?",
+				"rust": "number",
+				"kind": "idiom",
+				"reason": "Rust's constructor (ClientConfig::new) fills the default listed under defaults, so the field holds a concrete value; TS leaves it optional and applies the same default. Both limit it to 0-10"
 			},
 			"revocationCheckIntervalSeconds": {
 				"ts": "number?",

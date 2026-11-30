@@ -27,6 +27,8 @@ use crate::storage::Storage;
 /// Default request timeout — mirrors the TypeScript SDK's
 /// `defaultTimeoutMs = 10_000`.
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(10);
+/// The most retries `max_retries` allows: the pause doubles each time (1 s, 2 s, 4 s, ...).
+pub const MAX_RETRIES_LIMIT: u32 = 10;
 
 /// Configuration for the `authvon` Rust SDK's transport + storage layer.
 ///
@@ -51,6 +53,13 @@ pub struct ClientConfig {
     pub public_key: Option<String>,
     /// Per-request timeout, mirrors `sdk-ts`'s `timeoutMs` (default 10s).
     pub timeout: Duration,
+    /// How many times a request is retried after a network error or a 5xx answer, with a pause that
+    /// doubles each time (1 s, 2 s, 4 s, ...). Mirrors `sdk-ts`'s `maxRetries` (default 3). With the
+    /// default a request that never gets through takes about 7 s of pauses before it fails, and
+    /// `validate()` makes two requests before it falls back to the cached token; `0` is one attempt and
+    /// no retry, which makes that fallback immediate on a device that is offline. At most
+    /// [`MAX_RETRIES_LIMIT`]; set it with [`ClientConfig::with_max_retries`].
+    pub max_retries: u32,
     /// Whether the local cache is encrypted at rest (AES-256-GCM, key
     /// derived from `license_key`). Default `true`, matching `sdk-ts`'s
     /// `encryptCache` default (`config.encryptCache === false` is the only
@@ -102,6 +111,8 @@ impl ClientConfig {
             license_key: license_key.into(),
             public_key: None,
             timeout: DEFAULT_TIMEOUT,
+            // The transport's own default; a test pins that the two agree.
+            max_retries: 3,
             encrypt_cache: true,
             storage: Storage::Auto,
             revocation_check_interval_seconds: 3600,
@@ -129,6 +140,13 @@ impl ClientConfig {
     /// Overrides the default 10s per-request timeout.
     pub fn with_timeout(mut self, timeout: Duration) -> Self {
         self.timeout = timeout;
+        self
+    }
+
+    /// Overrides the default of 3 retries after a network error or a 5xx answer. `0` is one
+    /// attempt and no retry; values above [`MAX_RETRIES_LIMIT`] (10) are limited to it.
+    pub fn with_max_retries(mut self, max_retries: u32) -> Self {
+        self.max_retries = max_retries.min(MAX_RETRIES_LIMIT);
         self
     }
 
@@ -176,5 +194,15 @@ impl ClientConfig {
     pub fn with_expected_issuer(mut self, issuer: impl Into<String>) -> Self {
         self.expected_issuer = Some(issuer.into());
         self
+    }
+}
+
+#[cfg(test)]
+mod max_retries_tests {
+    use super::*;
+
+    #[test]
+    fn the_default_is_the_transports_own_default() {
+        assert_eq!(ClientConfig::new("http://127.0.0.1:9599", "k").max_retries, crate::transport::MAX_RETRIES);
     }
 }

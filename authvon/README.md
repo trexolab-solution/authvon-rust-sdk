@@ -68,6 +68,7 @@ let config = ClientConfig::new("https://licensing.example.com", "AFP5-DGLX-478S-
 |---|---|---|
 | `with_public_key` | unset | Pin an Ed25519 key (raw base64url, SPKI PEM, or JWKS JSON). Unset means the key set is fetched from `/v1/.well-known/jwks.json`. |
 | `with_timeout` | 10s | Per-request. |
+| `with_max_retries` | 3 | Retries after a network error or a 5xx answer, with a pause that doubles each time (1 s, 2 s, 4 s, ...). 0 to 10; `0` is one attempt and no retry. See [Starting offline without the wait](https://github.com/trexolab-solution/authvon-rust-sdk/blob/main/docs/offline.md#starting-offline-without-the-wait). |
 | `with_encrypt_cache` | `true` | AES-256-GCM at rest, keyed from the licence key. |
 | `with_storage` | `Storage::Auto` | `Storage::File` (`~/.authvon`), `Storage::Memory`, or `Storage::Custom` with your own `StorageAdapter` — the TypeScript `storage` union. |
 | `with_revocation_check_interval_seconds` | 3600 | Background revocation-list refresh. |
