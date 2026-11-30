@@ -70,6 +70,7 @@ TypeScript `HostFacts`. A probe that panics fails the call with
 | `validate_with(ValidateOptions)` | `ValidationResult` — as `validate()`, with per-call `user_ref`, `device_metadata` and `device_fingerprint` (each falls back to the cached activation; `user_ref` then to `ClientConfig::with_user_ref`) |
 | `is_revoked(&str)` | `bool` — reads the cached list; `false` when no list was ever fetched, which is *not checked* rather than *checked and clean* |
 | `get_clock_skew_ms()` | `i64` — measured difference against the server's clock |
+| `activation_token()` | `Option<String>` — the signed offline activation token this device holds, exactly as cached (the one `verify_activation_token` takes), for an application that verifies it itself; read-only, no network, no new token. `None` when not activated or no token has been issued yet (it comes with a successful `validate()`, not `activate()`) |
 
 An offline answer has `code: ValidationCode::OfflineValid` (`"OFFLINE_VALID"`, as in
 TypeScript). A successful online validate refreshes a missing or old revocation

@@ -86,6 +86,7 @@ so a dev instance on `127.0.0.1` works without weakening anything shipped.
 | Lifecycle | `start`, `stop` |
 | Devices | `activate`, `deactivate`, `transfer_to` |
 | Validation | `validate`, `validate_with`, `is_revoked`, `ensure_public_keys` |
+| Signed token for your own verifier | `activation_token` (the cached offline token as `Option<String>`; local, read-only) |
 | Floating seats | `acquire_seat`, `release_seat` |
 | Metered usage | `flush_usage`, `get_usage` |
 | Distribution | `check_for_update`, `download_artifact` |

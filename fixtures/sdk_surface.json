@@ -110,6 +110,17 @@
 			}
 		},
 		{
+			"ts": "getActivationToken",
+			"rust": [
+				"activation_token"
+			],
+			"params": [],
+			"rustParams": {
+				"activation_token": []
+			},
+			"note": "The cached signed offline activation token as it was issued, for a host application that verifies it itself. TS returns null and Rust None when there is none; read-only, no network."
+		},
+		{
 			"ts": "reportUsage",
 			"rust": [
 				"report_usage"

@@ -3,6 +3,24 @@
 This crate follows [semantic versioning](https://semver.org); while the version is `0.x`, a minor
 bump may still break an API.
 
+## 0.7.1 — 2026-11-30
+
+Additive; no change to `activate()`, `validate()` or any existing behaviour. `authvon-core` moves to 0.7.1 with
+the workspace, with no code change.
+
+### authvon
+
+- **New: `AuthvonClient::activation_token()`**, `async fn(&self) -> Option<String>`. Returns the signed offline
+  activation token this device holds, exactly as the server issued it and the client cached it, for an
+  application that verifies it with its own verifier (the token `authvon_core::verify_activation_token`
+  takes). Read-only and local: no network request, no new token asked for (the server limits how often
+  one is issued), nothing written to the cache. `None` when the device is not activated, when no offline
+  token has been issued yet (the server issues it on a successful `validate()` when the policy allows
+  offline use, not on `activate()`), or when the cache entry is unreadable. An expired token is returned
+  as stored.
+- Docs: the cache description now says the token arrives with the first successful `validate()`, not with
+  `activate()`.
+
 ## 0.7.0 — 2026-10-22
 
 Requires Authvon server 0.5.0 or later for the issuer value (the server public URL setting). This release also carries the 0.5.0 and

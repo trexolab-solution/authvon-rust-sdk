@@ -74,6 +74,50 @@ async fn validate_falls_back_to_the_cached_offline_token_when_unreachable() {
     assert_eq!(result.meta, None);
 }
 
+/// `activation_token()` for a host application that verifies the token itself: the cached token
+/// comes back as it was stored, with no network involved. The address never listens and a network
+/// attempt retries for about seven seconds, so an immediate answer proves none was made.
+#[tokio::test]
+async fn activation_token_comes_from_the_cache_and_never_touches_the_network() {
+    let storage = MemoryAdapter::new();
+    storage
+        .set(
+            "activation",
+            &serde_json::json!({
+                "id": "some-activation-id",
+                "deviceFingerprint": "some-fingerprint",
+                "token": ACTIVATION_TOKEN_JWT.trim(),
+            })
+            .to_string(),
+        )
+        .await
+        .expect("seeding the in-memory storage should not fail");
+    let config = ClientConfig::new("http://127.0.0.1:1", "lic_test_key")
+        .with_device_probe(std::sync::Arc::new(EmptyProbe))
+        .with_public_key(JWKS_JSON)
+        .with_encrypt_cache(false)
+        .with_storage(authvon::Storage::Custom(Box::new(storage)));
+    let client = AuthvonClient::new(config).expect("client construction should succeed");
+
+    let started = std::time::Instant::now();
+    let token = client.activation_token().await;
+    assert_eq!(token.as_deref(), Some(ACTIVATION_TOKEN_JWT.trim()));
+    assert!(started.elapsed() < std::time::Duration::from_millis(500), "it must not wait on the network");
+
+    // The same client, asked again, still holds the same token: nothing was consumed.
+    assert_eq!(client.activation_token().await.as_deref(), Some(ACTIVATION_TOKEN_JWT.trim()));
+}
+
+#[tokio::test]
+async fn activation_token_is_none_for_a_client_that_never_activated() {
+    let config = ClientConfig::new("http://127.0.0.1:1", "lic_test_key")
+        .with_device_probe(std::sync::Arc::new(EmptyProbe))
+        .with_public_key(JWKS_JSON)
+        .with_storage(authvon::Storage::Custom(Box::new(MemoryAdapter::new())));
+    let client = AuthvonClient::new(config).expect("client construction should succeed");
+    assert_eq!(client.activation_token().await, None);
+}
+
 /// `127.0.0.1:1` never listens: a network attempt would surface as a transport error, so a
 /// License error proves the check ran before any request.
 #[tokio::test]

@@ -1209,6 +1209,24 @@ impl AuthvonClient {
         serde_json::from_str(&raw).ok()
     }
 
+    /// The signed offline activation token this device currently holds, exactly as the server
+    /// issued it and this client cached it (a compact JWS), or `None`.
+    ///
+    /// This is the token [`authvon_core::tokens::verify_activation_token`] verifies, so a host
+    /// application can hand it, unopened, to its own verifier (a web view, a wasm module) and
+    /// check the signature against a key and issuer it pins itself.
+    ///
+    /// Read-only and local: no network call, no new token is requested (the server limits how
+    /// often one is issued per device and licence), nothing in the cache is written. `None` means
+    /// there is nothing to hand over: the device is not activated, or the server has not issued an
+    /// offline token yet (it does so on a successful [`Self::validate`] when the policy allows
+    /// offline use, not on [`Self::activate`]). An unreadable cache entry is `None`, not an error.
+    ///
+    /// The token is returned as stored, including after it has expired; the verifier decides.
+    pub async fn activation_token(&self) -> Option<String> {
+        self.load_cached_activation_lenient().await?.token.filter(|token| !token.is_empty())
+    }
+
     /// Validates the current activation against the server, falling back to
     /// `Self::validate_offline` on *any* error (network failure, transport
     /// error, or an error response from the server) — mirrors the TypeScript SDK's
@@ -2176,6 +2194,77 @@ mod tests {
             .await
             .expect("an empty expected issuer means not given");
         assert!(result.valid);
+    }
+
+    fn seeded_activation(token: Option<&str>) -> CachedActivation {
+        CachedActivation {
+            id: "activation-id".to_string(),
+            device_fingerprint: "fp".to_string(),
+            fingerprint_source: None,
+            device_change_accepted: false,
+            token: token.map(str::to_string),
+            device_metadata: None,
+            user_ref: None,
+        }
+    }
+
+    #[tokio::test]
+    async fn activation_token_returns_the_cached_token_unchanged_and_it_verifies() {
+        let client = AuthvonClient::new(test_config(MemoryAdapter::new())).expect("client");
+        let token = ACTIVATION_TOKEN_JWT.trim();
+        client
+            .storage
+            .set(ACTIVATION_KEY, &to_json(&seeded_activation(Some(token))).unwrap())
+            .await
+            .unwrap();
+
+        let got = client.activation_token().await;
+        assert_eq!(got.as_deref(), Some(token), "the string the server signed, byte for byte");
+
+        // It is the token `verify_activation_token` takes, with the pinned key.
+        let key = authvon_core::jwks::from_jwks_json(JWKS_JSON).expect("fixture key");
+        let payload = authvon_core::tokens::verify_activation_token(&got.unwrap(), &key, now_unix(), None)
+            .expect("the returned token verifies as it is");
+        assert_eq!(payload.sub, FIXTURE_LICENSE_ID);
+    }
+
+    #[tokio::test]
+    async fn activation_token_is_none_without_an_activation_or_without_a_token() {
+        let client = AuthvonClient::new(test_config(MemoryAdapter::new())).expect("client");
+        // Nothing cached: not activated.
+        assert_eq!(client.activation_token().await, None);
+        // Activated, but no offline token cached yet (the server issues it on a valid validate()).
+        client
+            .storage
+            .set(ACTIVATION_KEY, &to_json(&seeded_activation(None)).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(client.activation_token().await, None);
+        // An empty token is no token.
+        client
+            .storage
+            .set(ACTIVATION_KEY, &to_json(&seeded_activation(Some(""))).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(client.activation_token().await, None);
+        // An unreadable entry is not an error either.
+        client.storage.set(ACTIVATION_KEY, "not json").await.unwrap();
+        assert_eq!(client.activation_token().await, None);
+    }
+
+    #[tokio::test]
+    async fn activation_token_reads_only_and_never_writes_the_cache() {
+        let client = AuthvonClient::new(test_config(MemoryAdapter::new())).expect("client");
+        let stored = to_json(&seeded_activation(Some(ACTIVATION_TOKEN_JWT.trim()))).unwrap();
+        client.storage.set(ACTIVATION_KEY, &stored).await.unwrap();
+        for _ in 0..3 {
+            let _ = client.activation_token().await;
+        }
+        assert_eq!(client.storage.get(ACTIVATION_KEY).await.unwrap().as_deref(), Some(stored.as_str()));
+        // And it touched nothing else: no clock mark, no revocation stamp, no license id.
+        for key in [REVOCATION_FETCHED_AT_KEY, "license-id", "last-validation"] {
+            assert_eq!(client.storage.get(key).await.unwrap(), None, "{key} must stay unset");
+        }
     }
 
     #[tokio::test]

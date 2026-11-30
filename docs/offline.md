@@ -6,14 +6,28 @@ to `authvon-core` — that is the reason the core has no I/O of its own.
 
 ## What is cached
 
-`activate()` stores a **signed activation token** (Ed25519, issued by the Authvon server)
-and the device fingerprint it was issued for. The **revocation list**, which is
-signed too, is stored by `start()` and by any successful online `validate()`.
+`activate()` stores the activation (its id and the device fingerprint). The **signed
+activation token** (Ed25519, issued by the Authvon server) comes with the first
+successful online `validate()` (when the policy allows offline use) and is stored next
+to it; a later valid `validate()` that returns a fresh one replaces it. The
+**revocation list**, which is signed too, is stored by `start()` and by any successful
+online `validate()`.
 
 Both are encrypted at rest with a key derived from the licence key, so a cache
 written under one licence cannot be read under another. An entry that will not
 decrypt is treated as a miss and discarded — which is why the cache sometimes
 looks empty after a licence is re-issued or renewed.
+
+## Handing the token to your own verifier
+
+`activation_token()` returns that cached token, exactly as the server issued it
+(`Option<String>`), so an application can pass it, unopened, to a verifier of its own
+(a web view running `authvon-core` in wasm, say) and check the signature against a key
+and issuer it pins itself; it is the token `authvon_core::verify_activation_token`
+takes. It reads the cache only: no request, no new token (the server limits how often
+one is issued per device and licence), nothing written. `None` means there is no token
+yet: the device is not activated, or no `validate()` has succeeded since. An expired
+token is returned as it is; the verifier decides.
 
 ## What `validate()` falls back to
 
