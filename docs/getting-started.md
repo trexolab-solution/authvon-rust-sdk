@@ -8,7 +8,7 @@ Add the SDK from crates.io:
 
 ```toml
 [dependencies]
-authvon = "0.7"
+authvon = "1"
 tokio = { version = "1", features = ["full"] }   # the SDK is async
 ```
 

@@ -17,7 +17,7 @@ already hold.
 
 ```toml
 [dependencies]
-authvon-core = "0.7"
+authvon-core = "1"
 ```
 
 ## Example

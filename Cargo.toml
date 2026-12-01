@@ -3,10 +3,11 @@ resolver = "2"
 members = ["authvon-core", "authvon", "authvon-wasm"]
 
 [workspace.package]
-# Pre-1.0: a minor bump may break the API. CHANGELOG.md says what changed in each release.
+# Semantic versioning from 1.0.0: a breaking change to the public API needs a new major
+# version. CHANGELOG.md says what changed in each release.
 # The TypeScript SDK pins the core version it was built against, and a test fails if the
 # two drift apart.
-version = "0.7.2"
+version = "1.0.0"
 edition = "2021"
 license = "Apache-2.0"
 homepage = "https://trexolab.com/products/authvon"
@@ -23,7 +24,7 @@ repository = "https://github.com/trexolab-solution/authvon-rust-sdk"
 # Cargo has no way to inherit `[workspace.package] version` into a dependency requirement, so
 # this string is necessarily a second copy of it. A test in `authvon-core/tests/` pins the two
 # together, so a duplicate that cannot silently diverge.
-authvon-core = { path = "authvon-core", version = "0.7.2" }
+authvon-core = { path = "authvon-core", version = "1.0.0" }
 
 # authvon-core (network-agnostic verification core)
 ed25519-compact = "2.3.1"

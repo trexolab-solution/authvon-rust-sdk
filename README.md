@@ -32,7 +32,7 @@ Install the SDK from [crates.io](https://crates.io/crates/authvon):
 
 ```toml
 [dependencies]
-authvon = "0.7"
+authvon = "1"
 ```
 
 Add `tokio` too (the SDK is async). Needs a stable Rust toolchain.

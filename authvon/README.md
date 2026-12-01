@@ -14,7 +14,7 @@ bundle, on an air-gapped box), depend on `authvon-core` alone and skip this crat
 
 ```toml
 [dependencies]
-authvon = "0.7"
+authvon = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 ```
 

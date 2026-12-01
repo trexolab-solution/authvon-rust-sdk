@@ -1,7 +1,19 @@
 # Changelog
 
-This crate follows [semantic versioning](https://semver.org); while the version is `0.x`, a minor
-bump may still break an API.
+This crate follows [semantic versioning](https://semver.org). From 1.0.0 a breaking change to the
+public API comes only with a new major version. Versions before 1.0.0 could break an API in any release.
+
+## 1.0.0 — 2026-12-01
+
+The first stable release, for `authvon` and `authvon-core`. It is 0.7.2 with the public API frozen:
+nothing in the API changed, and from here a breaking change needs a new major version. Requires Authvon
+server 0.5.0 or later.
+
+- The API this release freezes: in `authvon`, `AuthvonClient` (`activate`, `validate`, `validate_with`,
+  `activation_token`, `transfer_to`, `deactivate`, seats, usage, updates and downloads), `ClientConfig` and its
+  builders (including `with_max_retries`), the storage and device-probe traits, `AuthvonError` and its codes;
+  in `authvon-core`, the verification functions and wire types listed in its documentation.
+- Comments and docs carry no internal project references; the code is unchanged.
 
 ## 0.7.2 — 2026-11-30
 
